@@ -64,7 +64,7 @@ public class GlobalExceptionHandler {
 		String message = messageSource.getMessage("costco.replatform.printroute.send.message",
 				new Object[] { ex.getMessage() }, Locale.getDefault());
 		return ResponseEntity.status(getHttpStatus(ex.getCause()))
-				.body(ApiResponse.failures(getErrorCode(ex.getCause()).getCode(), message,
+				.body(ApiResponse.failures(getErrorCode(ex.getCause()).getCode(), message+"::"+ex.getMessage(),
 						getHttpStatus(ex.getCause()).value()));
 	}
 

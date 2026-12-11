@@ -33,7 +33,7 @@ environments:
           target-servers:
             default:
               protocol: http
-              host: restad.costco.com
+              host: printrouter-service-rplt-adt01.apps.ecp-np02.ocp4.np.costco.com
               port: 443
-              path: "/gbaps/ocprefapp/v1"
+              path: "/api/v1"
 

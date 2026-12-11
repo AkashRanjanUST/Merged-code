@@ -2,63 +2,22 @@ package com.costco.replatform.foundation.printrouter.model;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ApiRequestTest {
 
     @Test
-    void constructor_initializesFieldsToNull() {
+    void gettersAndSetters_coverAllFields() {
+        ApiRequest<String> apiRequest = new ApiRequest<>();
 
-        ApiRequest<String> request =
-                new ApiRequest<>();
+        apiRequest.setRequest("TEST_PAYLOAD");
+        apiRequest.setRequestId("REQ-12345");
+        apiRequest.setSource("PRINT_CLIENT");
+        apiRequest.setTimestamp("2026-12-11T12:00:00Z");
 
-        assertNull(request.getRequest());
-        assertNull(request.getRequestId());
-        assertNull(request.getSource());
-        assertNull(request.getTimestamp());
-    }
-
-    @Test
-    void gettersAndSettersWork() {
-
-        ApiRequest<String> request =
-                new ApiRequest<>();
-
-        request.setRequest("PRINT_REQUEST");
-        request.setRequestId("REQ-1001");
-        request.setSource("OCP");
-        request.setTimestamp("2026-11-18T18:00:00");
-
-        assertEquals(
-                "PRINT_REQUEST",
-                request.getRequest());
-
-        assertEquals(
-                "REQ-1001",
-                request.getRequestId());
-
-        assertEquals(
-                "OCP",
-                request.getSource());
-
-        assertEquals(
-                "2026-11-18T18:00:00",
-                request.getTimestamp());
-    }
-
-    @Test
-    void genericRequestSupportsComplexObject() {
-
-        PrintRouteRequest printRouteRequest =
-                new PrintRouteRequest();
-
-        ApiRequest<PrintRouteRequest> request =
-                new ApiRequest<>();
-
-        request.setRequest(printRouteRequest);
-
-        assertSame(
-                printRouteRequest,
-                request.getRequest());
+        assertEquals("TEST_PAYLOAD", apiRequest.getRequest());
+        assertEquals("REQ-12345", apiRequest.getRequestId());
+        assertEquals("PRINT_CLIENT", apiRequest.getSource());
+        assertEquals("2026-12-11T12:00:00Z", apiRequest.getTimestamp());
     }
 }

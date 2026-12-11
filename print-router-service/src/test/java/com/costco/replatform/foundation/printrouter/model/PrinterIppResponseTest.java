@@ -7,71 +7,45 @@ import static org.junit.jupiter.api.Assertions.*;
 class PrinterIppResponseTest {
 
     @Test
-    void gettersAndSettersWork() {
-
-        PrinterIppResponse response =
-                new PrinterIppResponse();
+    void gettersSettersAndToString_coverAllBranches() {
+        PrinterIppResponse response = new PrinterIppResponse();
 
         response.setOk(true);
-        response.setTransId("TXN1");
+        response.setTransId("TXN-1001");
         response.setStatus(200);
-        response.setMessage("SUCCESS");
-        response.setPrinterName("Laser1");
-        response.setPrinterIp("10.1.1.1");
-        response.setPrintJobId(101);
+        response.setMessage("Print job accepted");
+        response.setPrinterName("Zebra-01");
+        response.setPrinterIp("10.0.0.1");
+        response.setPrintJobId(55);
         response.setPrintJobStatus("COMPLETED");
 
         assertTrue(response.isOk());
-        assertEquals("TXN1", response.getTransId());
+        assertEquals("TXN-1001", response.getTransId());
         assertEquals(200, response.getStatus());
-        assertEquals("SUCCESS", response.getMessage());
-        assertEquals("Laser1", response.getPrinterName());
-        assertEquals("10.1.1.1", response.getPrinterIp());
-        assertEquals(101, response.getPrintJobId());
+        assertEquals("Print job accepted", response.getMessage());
+        assertEquals("Zebra-01", response.getPrinterName());
+        assertEquals("10.0.0.1", response.getPrinterIp());
+        assertEquals(55, response.getPrintJobId());
         assertEquals("COMPLETED", response.getPrintJobStatus());
-    }
 
-    @Test
-    void setStatusNullDoesNotChangeValue() {
+        // Cover setStatus(Integer) non-null branch
+        response.setStatus(Integer.valueOf(202));
+        assertEquals(202, response.getStatus());
 
-        PrinterIppResponse response =
-                new PrinterIppResponse();
-
-        response.setStatus(200);
+        // Cover setStatus(Integer) null branch (retains previous status)
         response.setStatus((Integer) null);
+        assertEquals(202, response.getStatus());
 
-        assertEquals(200, response.getStatus());
-    }
-
-    @Test
-    void toStringReturnsValue() {
-
-        PrinterIppResponse response =
-                new PrinterIppResponse();
-
-        assertNotNull(response.toString());
-        assertFalse(response.toString().isBlank());
-    }
-
-    @Test
-    void setStatusInteger_coversNullAndNonNullBranches() {
-
-        PrinterIppResponse response =
-                new PrinterIppResponse();
-
-        // Integer overload, non-null branch
-        response.setStatus(Integer.valueOf(201));
-
-        assertEquals(
-                201,
-                response.getStatus());
-
-        // Integer overload, null branch
-        response.setStatus((Integer) null);
-
-        // null must not change the previous value
-        assertEquals(
-                201,
-                response.getStatus());
+        String expectedToString = "PrinterIppResponse{" +
+                "ok=true" +
+                ", printerIp='10.0.0.1'" +
+                ", transId='TXN-1001'" +
+                ", status=202" +
+                ", message='Print job accepted'" +
+                ", printerName='Zebra-01'" +
+                ", printJobId='55'" +
+                ", printJobStatus='COMPLETED'" +
+                '}';
+        assertEquals(expectedToString, response.toString());
     }
 }

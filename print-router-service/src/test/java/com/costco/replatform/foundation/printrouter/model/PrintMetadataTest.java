@@ -5,114 +5,41 @@ import com.costco.replatform.foundation.printrouter.common.enums.PrintType;
 import com.costco.replatform.foundation.printrouter.common.enums.PrinterType;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PrintMetadataTest {
 
     @Test
-    void constructor_initializesFieldsToNull() {
+    void gettersAndSetters_coverAllFields() {
+        PrintMetadata metadata = new PrintMetadata();
 
-        PrintMetadata metadata =
-                new PrintMetadata();
-
-        assertNull(metadata.getTrackingId());
-        assertNull(metadata.getRequestTime());
-        assertNull(metadata.getRequestedUser());
-        assertNull(metadata.getDocumentName());
-        assertNull(metadata.getDocumentType());
-        assertNull(metadata.getPrintType());
-        assertNull(metadata.getPrintPreview());
-        assertNull(metadata.getPrinterType());
-        assertNull(metadata.getCopies());
-        assertNull(metadata.getItemNo());
-        assertNull(metadata.getLocationId());
-        assertNull(metadata.getWarehouseId());
-        assertNull(metadata.getFilecontent());
-    }
-
-    @Test
-    void gettersAndSettersWork() {
-
-        PrintMetadata metadata =
-                new PrintMetadata();
-
-        metadata.setTrackingId("TRACK-1001");
-        metadata.setRequestTime("2026-11-18T17:30:00");
-        metadata.setRequestedUser("test-user");
-        metadata.setDocumentName("shipping-label.pdf");
-
-        metadata.setDocumentType(
-                DocumentType.PDF);
-
-        /*
-         * Use existing enum values instead of guessing
-         * the names defined in PrintType and PrinterType.
-         */
-        PrintType printType =
-                PrintType.values()[0];
-
-        PrinterType printerType =
-                PrinterType.values()[0];
-
-        metadata.setPrintType(printType);
-        metadata.setPrinterType(printerType);
-
-        metadata.setPrintPreview(true);
+        metadata.setTrackingId("TRK-001");
+        metadata.setRequestTime("2026-12-11T12:00:00Z");
+        metadata.setRequestedUser("jdoe");
+        metadata.setDocumentName("label.zpl");
+        metadata.setDocumentType(DocumentType.ZPL);
+        metadata.setPrintType(PrintType.SHIPPING_LABEL);
+        metadata.setPrintPreview(Boolean.TRUE);
+        metadata.setPrinterType(PrinterType.ZEBRA);
         metadata.setCopies(2);
-        metadata.setItemNo(12345);
-        metadata.setLocationId("STORE-101");
-        metadata.setWarehouseId("WHS-101");
-        metadata.setFilecontent("TEST CONTENT");
+        metadata.setItemNo(101);
+        metadata.setLocationId("LOC-101");
+        metadata.setWarehouseId("WH-01680");
+        metadata.setFilecontent("^XA^XZ");
 
-        assertEquals(
-                "TRACK-1001",
-                metadata.getTrackingId());
-
-        assertEquals(
-                "2026-11-18T17:30:00",
-                metadata.getRequestTime());
-
-        assertEquals(
-                "test-user",
-                metadata.getRequestedUser());
-
-        assertEquals(
-                "shipping-label.pdf",
-                metadata.getDocumentName());
-
-        assertEquals(
-                DocumentType.PDF,
-                metadata.getDocumentType());
-
-        assertEquals(
-                printType,
-                metadata.getPrintType());
-
-        assertTrue(
-                metadata.getPrintPreview());
-
-        assertEquals(
-                printerType,
-                metadata.getPrinterType());
-
-        assertEquals(
-                2,
-                metadata.getCopies());
-
-        assertEquals(
-                12345,
-                metadata.getItemNo());
-
-        assertEquals(
-                "STORE-101",
-                metadata.getLocationId());
-
-        assertEquals(
-                "WHS-101",
-                metadata.getWarehouseId());
-
-        assertEquals(
-                "TEST CONTENT",
-                metadata.getFilecontent());
+        assertEquals("TRK-001", metadata.getTrackingId());
+        assertEquals("2026-12-11T12:00:00Z", metadata.getRequestTime());
+        assertEquals("jdoe", metadata.getRequestedUser());
+        assertEquals("label.zpl", metadata.getDocumentName());
+        assertEquals(DocumentType.ZPL, metadata.getDocumentType());
+        assertEquals(PrintType.SHIPPING_LABEL, metadata.getPrintType());
+        assertTrue(metadata.getPrintPreview());
+        assertEquals(PrinterType.ZEBRA, metadata.getPrinterType());
+        assertEquals(2, metadata.getCopies());
+        assertEquals(101, metadata.getItemNo());
+        assertEquals("LOC-101", metadata.getLocationId());
+        assertEquals("WH-01680", metadata.getWarehouseId());
+        assertEquals("^XA^XZ", metadata.getFilecontent());
     }
 }

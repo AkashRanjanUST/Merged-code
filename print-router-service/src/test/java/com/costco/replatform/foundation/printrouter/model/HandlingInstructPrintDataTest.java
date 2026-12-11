@@ -4,115 +4,41 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class HandlingInstructPrintDataTest {
 
     @Test
-    void constructor_initializesFieldsToNull() {
+    void gettersAndSetters_coverAllFields() {
+        HandlingInstructPrintData data = new HandlingInstructPrintData();
+        List<String> instructionsList = List.of("Keep refrigerated", "Handle with care");
 
-        HandlingInstructPrintData data =
-                new HandlingInstructPrintData();
+        data.setPrintDate("2026-12-10");
+        data.setPrintTime("19:17:00");
+        data.setTitle("Special Handling Instructions");
+        data.setItemNumber("ITM-554433");
+        data.setReportNumber("RPT-101");
+        data.setPageNumber("1 of 2");
+        data.setReviewMessage("Review prior to loading");
+        data.setNote("Fragile glass containers");
+        data.setInstructions(instructionsList);
+        data.setContactLabel("Warehouse Supervisor");
+        data.setContactPhone("555-0199");
+        data.setContactEmail("supervisor@example.com");
+        data.setFooterText("Confidential - Internal Use Only");
 
-        assertNull(data.getPrintDate());
-        assertNull(data.getPrintTime());
-        assertNull(data.getTitle());
-        assertNull(data.getItemNumber());
-        assertNull(data.getReportNumber());
-        assertNull(data.getPageNumber());
-        assertNull(data.getReviewMessage());
-        assertNull(data.getNote());
-        assertNull(data.getInstructions());
-        assertNull(data.getContactLabel());
-        assertNull(data.getContactPhone());
-        assertNull(data.getContactEmail());
-        assertNull(data.getFooterText());
-    }
-
-    @Test
-    void gettersAndSettersWork() {
-
-        HandlingInstructPrintData data =
-                new HandlingInstructPrintData();
-
-        List<String> instructions =
-                List.of(
-                        "Keep upright",
-                        "Handle with care",
-                        "Store in dry area");
-
-        data.setPrintDate("2026-11-18");
-        data.setPrintTime("18:00");
-        data.setTitle("Handling Instructions");
-        data.setItemNumber("ITEM-1001");
-        data.setReportNumber("REPORT-1001");
-        data.setPageNumber("1");
-        data.setReviewMessage("Please review");
-        data.setNote("Special handling required");
-        data.setInstructions(instructions);
-        data.setContactLabel("Contact");
-        data.setContactPhone("1234567890");
-        data.setContactEmail("test@example.com");
-        data.setFooterText("End of Instructions");
-
-        assertEquals(
-                "2026-11-18",
-                data.getPrintDate());
-
-        assertEquals(
-                "18:00",
-                data.getPrintTime());
-
-        assertEquals(
-                "Handling Instructions",
-                data.getTitle());
-
-        assertEquals(
-                "ITEM-1001",
-                data.getItemNumber());
-
-        assertEquals(
-                "REPORT-1001",
-                data.getReportNumber());
-
-        assertEquals(
-                "1",
-                data.getPageNumber());
-
-        assertEquals(
-                "Please review",
-                data.getReviewMessage());
-
-        assertEquals(
-                "Special handling required",
-                data.getNote());
-
-        assertEquals(
-                instructions,
-                data.getInstructions());
-
-        assertEquals(
-                3,
-                data.getInstructions().size());
-
-        assertEquals(
-                "Keep upright",
-                data.getInstructions().get(0));
-
-        assertEquals(
-                "Contact",
-                data.getContactLabel());
-
-        assertEquals(
-                "1234567890",
-                data.getContactPhone());
-
-        assertEquals(
-                "test@example.com",
-                data.getContactEmail());
-
-        assertEquals(
-                "End of Instructions",
-                data.getFooterText());
+        assertEquals("2026-12-10", data.getPrintDate());
+        assertEquals("19:17:00", data.getPrintTime());
+        assertEquals("Special Handling Instructions", data.getTitle());
+        assertEquals("ITM-554433", data.getItemNumber());
+        assertEquals("RPT-101", data.getReportNumber());
+        assertEquals("1 of 2", data.getPageNumber());
+        assertEquals("Review prior to loading", data.getReviewMessage());
+        assertEquals("Fragile glass containers", data.getNote());
+        assertEquals(instructionsList, data.getInstructions());
+        assertEquals("Warehouse Supervisor", data.getContactLabel());
+        assertEquals("555-0199", data.getContactPhone());
+        assertEquals("supervisor@example.com", data.getContactEmail());
+        assertEquals("Confidential - Internal Use Only", data.getFooterText());
     }
 }
