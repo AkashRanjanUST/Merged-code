@@ -1,0 +1,14 @@
+name: "Publish API Proxy"
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  self-service-api-publisher:
+    uses: 'nxt-costco-com/eag-self-service-automation/.github/workflows/self-service-api-publisher.yaml@self-service-api-publisher-v1'
+    with:
+      config-file-relative-path: proxy.yaml
+    secrets:
+      client-identifier: ${{ secrets.EAG_API_PROVIDER_SELF_SERVICE_CLIENT_IDENTIFIER }}
+      client-secret: ${{ secrets.EAG_API_PROVIDER_SELF_SERVICE_CLIENT_SECRET }}
+

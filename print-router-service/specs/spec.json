@@ -1,0 +1,605 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "OpenAPI definition",
+    "version": "v0",
+    "description": "API for routing print requests to printers and retrieving print job status.",
+    "contact": {
+      "name": "GBAPS RefApp Support API Team",
+      "email": "itgbaps@costco.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://printrouter-service-rplt-adt01.apps.ecp-np02.ocp4.np.costco.com",
+      "description": "Gbaps Openshift Refapp API"
+    }
+  ],
+  "tags": [
+    {
+      "name": "OpenShift Print APIs",
+      "description": "Operations related to Print Processing and Print Dashboard hosted in OpenShift"
+    }
+  ],
+  "paths": {
+    "/printroute/status": {
+      "post": {
+        "tags": [
+          "OpenShift Print APIs"
+        ],
+        "summary": "Get Job Status from Printer.",
+        "description": "Retrieve the current status of a print job using its job identifier and printer details.",
+        "operationId": "getPrintStatus",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiRequestPrintStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Print Job Status retrieved successfully",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintStatusResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized exception",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintStatusResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintStatusResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data Not found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintStatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintStatusResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintStatusResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintStatusResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gatewayr",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintStatusResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintStatusResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/printroute/send": {
+      "post": {
+        "tags": [
+          "OpenShift Print APIs"
+        ],
+        "summary": "Route Print Request to Printer.",
+        "description": "Discover printers for the requested location and submit the supplied document and print metadata for printing.",
+        "operationId": "routePrint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiRequestPrintRouteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Print request processed successfully",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintRouteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid print request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintRouteResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized exception",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintRouteResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintRouteResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data Not found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintRouteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintRouteResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintRouteResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintRouteResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gatewayr",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintRouteResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintRouteResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePrintRouteResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiRequestPrintStatusRequest": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintStatusRequest"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "requestId": {
+            "type": "string",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "nullable": true
+          },
+          "timestamp": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "PrintStatusRequest": {
+        "type": "object",
+        "properties": {
+          "itemNo": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "printerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "printJobId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "printerIp": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ApiResponsePrintStatusResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether the request was processed successfully",
+            "nullable": true
+          },
+          "errorStatus": {
+            "type": "string",
+            "description": "Error status if the request fails",
+            "nullable": true
+          },
+          "errorCode": {
+            "type": "string",
+            "description": "Application-specific error code",
+            "nullable": true
+          },
+          "response": {
+            "description": "Response payload. Null when the request fails or no data is available",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintStatusResponse"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "default": "Request not processed",
+            "description": "Response message describing the outcome of the request",
+            "nullable": true
+          }
+        }
+      },
+      "PrintStatusResponse": {
+        "type": "object",
+        "properties": {
+          "printerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "printerIp": {
+            "type": "string",
+            "nullable": true
+          },
+          "printJobId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "printJobStatus": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ApiRequestPrintRouteRequest": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintRouteRequest"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "requestId": {
+            "type": "string",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "nullable": true
+          },
+          "timestamp": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "PrintMetadata": {
+        "type": "object",
+        "properties": {
+          "trackingId": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestTime": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestedUser": {
+            "type": "string",
+            "nullable": true
+          },
+          "documentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "documentType": {
+            "type": "string",
+            "enum": [
+              "PDF",
+              "ZPL"
+            ]
+          },
+          "printType": {
+            "type": "string",
+            "enum": [
+              "TABLE",
+              "RTLABEL",
+              "MANIFEST",
+              "SHIPPING_LABEL",
+              "SHIPPING_DOC",
+              "BILL_OF_LANDING",
+              "HANDLING_INSTRUCTION"
+            ],
+            "nullable": true
+          },
+          "printPreview": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "printerType": {
+            "type": "string",
+            "enum": [
+              "ZEBRA",
+              "LASER"
+            ],
+            "nullable": true
+          },
+          "copies": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "itemNo": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "locationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "warehouseId": {
+            "type": "string",
+            "nullable": true
+          },
+          "filecontent": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "PrintRouteRequest": {
+        "type": "object",
+        "properties": {
+          "printMetadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintMetadata"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "ApiResponsePrintRouteResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether the request was processed successfully",
+            "nullable": true
+          },
+          "errorStatus": {
+            "type": "string",
+            "description": "Error status if the request fails",
+            "nullable": true
+          },
+          "errorCode": {
+            "type": "string",
+            "description": "Application-specific error code",
+            "nullable": true
+          },
+          "response": {
+            "description": "Response payload. Null when the request fails or no data is available",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintRouteResponse"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "default": "Request not processed",
+            "description": "Response message describing the outcome of the request",
+            "nullable": true
+          }
+        }
+      },
+      "PrintRouteResponse": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "printerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "printJobId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "printStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "printerIp": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    }
+  }
+}

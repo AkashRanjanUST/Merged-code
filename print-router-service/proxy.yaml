@@ -1,0 +1,39 @@
+metadata:
+  description: Proxy for Costco GBAPS Reference Application backend service
+  documentation-uri: http://wiki.costco.com/gcp-gbaps-ref-backend-service
+  team:
+    name: Global Business Applications and Platform Services (GBAPS) RefApp Support API Team
+    email: itgbaps@costco.com
+
+proxy:
+  api-style: REST
+  service-name: ocprefapp
+  data-classification: Internal
+  version:
+    path-suffix: major
+    major: 1
+    minor: 0
+    patch: 0
+    spec:
+      api-type: openapi
+      mime-type: application/json
+      contents: ./specs/spec.json
+
+environments:
+  cloud-gateway:
+    adt:
+      request:
+        io-timeout-in-millisec: 60000  # 60 seconds
+        quota:
+          service-level:
+            value: 500
+            unit: sec
+      backend:
+        single-region:
+          target-servers:
+            default:
+              protocol: http
+              host: restad.costco.com
+              port: 443
+              path: "/gbaps/ocprefapp/v1"
+
