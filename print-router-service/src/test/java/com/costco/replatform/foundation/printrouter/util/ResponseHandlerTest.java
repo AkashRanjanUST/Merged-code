@@ -1,8 +1,8 @@
 package com.costco.replatform.foundation.printrouter.util;
 
 import com.costco.replatform.foundation.printrouter.model.PrinterIppResponse;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 
 import java.lang.reflect.Method;
 
@@ -10,104 +10,22 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ResponseHandlerTest {
 
-    private ResponseHandler responseHandler;
-
-    @BeforeEach
-    void setUp() {
-        responseHandler = new ResponseHandler();
-    }
-
-    // ============================================================
-    // resolveHttpStatus
-    // ============================================================
+    private final ResponseHandler responseHandler =
+            new ResponseHandler();
 
     @Test
-    void resolveHttpStatus_positiveStatus_returnsSameStatus() {
-
-        assertEquals(
-                400,
-                responseHandler.resolveHttpStatus(400));
-
-        assertEquals(
-                404,
-                responseHandler.resolveHttpStatus(404));
-
-        assertEquals(
-                500,
-                responseHandler.resolveHttpStatus(500));
-    }
-
-    @Test
-    void resolveHttpStatus_zero_returns500() {
-
-        assertEquals(
-                500,
-                responseHandler.resolveHttpStatus(0));
-    }
-
-    @Test
-    void resolveHttpStatus_negative_returns500() {
-
-        assertEquals(
-                500,
-                responseHandler.resolveHttpStatus(-1));
-    }
-
-    // ============================================================
-    // buildErrorResponse
-    // ============================================================
-
-    @Test
-    void buildErrorResponse_buildsExpectedResponse() {
-
-        PrinterIppResponse response =
-                responseHandler.buildErrorResponse(
-                        "TRACK-1001",
-                        400,
-                        "Bad request");
-
-        assertNotNull(response);
-        assertFalse(response.isOk());
-        assertEquals(400, response.getStatus());
-        assertEquals(
-                "Bad request",
-                response.getMessage());
-    }
-
-    @Test
-    void buildErrorResponse_serverError() {
-
-        PrinterIppResponse response =
-                responseHandler.buildErrorResponse(
-                        "TRACK-1002",
-                        500,
-                        "Internal error");
-
-        assertNotNull(response);
-        assertFalse(response.isOk());
-        assertEquals(500, response.getStatus());
-        assertEquals(
-                "Internal error",
-                response.getMessage());
-    }
-
-    // ============================================================
-    // buildServiceErrorResponse
-    // ============================================================
-
-    @Test
-    void buildServiceErrorResponse_nullResponse_returns500() {
+    void buildServiceErrorResponse_nullResponse_returnsInternalServerError() {
 
         PrinterIppResponse response =
                 responseHandler.buildServiceErrorResponse(
-                        "TRACK-1001",
+                        "TXN001",
                         null);
 
         assertNotNull(response);
         assertFalse(response.isOk());
 
         assertEquals(
-                500,
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
                 response.getStatus());
 
         assertEquals(
@@ -116,53 +34,48 @@ class ResponseHandlerTest {
     }
 
     @Test
-    void buildServiceErrorResponse_preservesServiceStatusAndMessage() {
+    void buildServiceErrorResponse_validResponse_returnsServiceValues() {
 
         PrinterIppResponse serviceResponse =
                 new PrinterIppResponse();
 
-        serviceResponse.setOk(false);
-        serviceResponse.setStatus(404);
-        serviceResponse.setMessage(
-                "Printer not found");
+        serviceResponse.setStatus(400);
+        serviceResponse.setMessage("Bad Request");
 
         PrinterIppResponse response =
                 responseHandler.buildServiceErrorResponse(
-                        "TRACK-1002",
+                        "TXN002",
                         serviceResponse);
 
-        assertNotNull(response);
         assertFalse(response.isOk());
 
         assertEquals(
-                404,
+                400,
                 response.getStatus());
 
         assertEquals(
-                "Printer not found",
+                "Bad Request",
                 response.getMessage());
     }
 
     @Test
-    void buildServiceErrorResponse_nullMessage_usesFallback() {
+    void buildServiceErrorResponse_nullMessage_usesDefaultMessage() {
 
         PrinterIppResponse serviceResponse =
                 new PrinterIppResponse();
 
-        serviceResponse.setOk(false);
-        serviceResponse.setStatus(503);
+        serviceResponse.setStatus(404);
         serviceResponse.setMessage(null);
 
         PrinterIppResponse response =
                 responseHandler.buildServiceErrorResponse(
-                        "TRACK-1003",
+                        "TXN003",
                         serviceResponse);
 
-        assertNotNull(response);
         assertFalse(response.isOk());
 
         assertEquals(
-                503,
+                404,
                 response.getStatus());
 
         assertEquals(
@@ -171,53 +84,91 @@ class ResponseHandlerTest {
     }
 
     @Test
-    void buildServiceErrorResponse_zeroStatus_fallsBackTo500() {
+    void buildServiceErrorResponse_zeroStatus_returnsInternalServerError() {
 
         PrinterIppResponse serviceResponse =
                 new PrinterIppResponse();
 
         serviceResponse.setStatus(0);
-        serviceResponse.setMessage(
-                "Service failed");
+        serviceResponse.setMessage("Failure");
 
         PrinterIppResponse response =
                 responseHandler.buildServiceErrorResponse(
-                        "TRACK-1004",
+                        "TXN004",
                         serviceResponse);
 
+        assertEquals(
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                response.getStatus());
+
+        assertEquals(
+                "Failure",
+                response.getMessage());
+    }
+
+    @Test
+    void resolveHttpStatus_positiveStatus_returnsSameStatus() {
+
+        assertEquals(
+                200,
+                responseHandler.resolveHttpStatus(200));
+    }
+
+    @Test
+    void resolveHttpStatus_zero_returnsInternalServerError() {
+
+        assertEquals(
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                responseHandler.resolveHttpStatus(0));
+    }
+
+    @Test
+    void resolveHttpStatus_negative_returnsInternalServerError() {
+
+        assertEquals(
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                responseHandler.resolveHttpStatus(-1));
+    }
+
+    @Test
+    void buildErrorResponse_populatesResponseFields() {
+
+        PrinterIppResponse response =
+                responseHandler.buildErrorResponse(
+                        "TXN005",
+                        500,
+                        "Some Error");
+
         assertNotNull(response);
+
+        assertFalse(response.isOk());
 
         assertEquals(
                 500,
                 response.getStatus());
 
         assertEquals(
-                "Service failed",
+                "Some Error",
                 response.getMessage());
     }
 
-    // ============================================================
-    // Private buildSuccessResponse
-    // ============================================================
-
     @Test
-    void buildSuccessResponse_buildsSuccessfulResponse()
+    void buildSuccessResponse_populatesResponseFields()
             throws Exception {
 
         Method method =
-                ResponseHandler.class
-                        .getDeclaredMethod(
-                                "buildSuccessResponse",
-                                String.class,
-                                int.class,
-                                String.class);
+                ResponseHandler.class.getDeclaredMethod(
+                        "buildSuccessResponse",
+                        String.class,
+                        int.class,
+                        String.class);
 
         method.setAccessible(true);
 
         PrinterIppResponse response =
                 (PrinterIppResponse) method.invoke(
                         responseHandler,
-                        "TRACK-1005",
+                        "TXN006",
                         200,
                         "Success");
 

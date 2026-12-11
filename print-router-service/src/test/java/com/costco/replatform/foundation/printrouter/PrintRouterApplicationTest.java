@@ -5,50 +5,30 @@ import org.mockito.MockedStatic;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 
 class PrintRouterApplicationTest {
 
     @Test
-    void constructor_createsApplicationInstance() {
+    void main_invokesSpringApplicationRun() {
+        try (MockedStatic<SpringApplication> mockedSpringApp = mockStatic(SpringApplication.class)) {
+            ConfigurableApplicationContext mockContext = mock(ConfigurableApplicationContext.class);
+            String[] args = new String[]{"--spring.profiles.active=test"};
 
-        PrintRouterApplication application =
-                new PrintRouterApplication();
+            mockedSpringApp.when(() -> SpringApplication.run(PrintRouterApplication.class, args))
+                    .thenReturn(mockContext);
 
-        assertNotNull(application);
+            PrintRouterApplication.main(args);
+
+            mockedSpringApp.verify(() -> SpringApplication.run(PrintRouterApplication.class, args));
+        }
     }
 
     @Test
-    void main_startsSpringApplication() {
-
-        String[] args = {
-                "--spring.main.web-application-type=none"
-        };
-
-        ConfigurableApplicationContext context =
-                mock(ConfigurableApplicationContext.class);
-
-        try (MockedStatic<SpringApplication> springApplication =
-                     mockStatic(SpringApplication.class)) {
-
-            springApplication
-                    .when(() ->
-                            SpringApplication.run(
-                                    PrintRouterApplication.class,
-                                    args))
-                    .thenReturn(context);
-
-            assertDoesNotThrow(
-                    () ->
-                            PrintRouterApplication.main(args));
-
-            springApplication.verify(
-                    () ->
-                            SpringApplication.run(
-                                    PrintRouterApplication.class,
-                                    args),
-                    times(1));
-        }
+    void constructor_createsInstance() {
+        PrintRouterApplication application = new PrintRouterApplication();
+        assertNotNull(application);
     }
 }

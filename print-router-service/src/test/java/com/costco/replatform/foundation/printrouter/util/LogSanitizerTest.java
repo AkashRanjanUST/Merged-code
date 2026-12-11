@@ -7,24 +7,31 @@ import static org.junit.jupiter.api.Assertions.*;
 class LogSanitizerTest {
 
     @Test
-    void sanitize_normalText_returnsSameText() {
+    void sanitize_regularText() {
 
         assertEquals(
-                "HELLO",
-                LogSanitizer.sanitize("HELLO"));
+                "hello",
+                LogSanitizer.sanitize("hello"));
     }
 
     @Test
-    void sanitize_controlCharacter_replacesCharacter() {
+    void sanitize_controlCharacters() {
 
-        String result =
-                LogSanitizer.sanitize("ABC\nDEF");
-
-        assertTrue(result.contains("\\u000a"));
+        assertEquals(
+                "a\\u000ab",
+                LogSanitizer.sanitize("a\nb"));
     }
 
     @Test
-    void mask_null_returnsMaskedValue() {
+    void sanitize_nullValue() {
+
+        assertEquals(
+                "null",
+                LogSanitizer.sanitize(null));
+    }
+
+    @Test
+    void mask_nullValue() {
 
         assertEquals(
                 "****",
@@ -32,7 +39,7 @@ class LogSanitizerTest {
     }
 
     @Test
-    void mask_empty_returnsMaskedValue() {
+    void mask_emptyValue() {
 
         assertEquals(
                 "****",
@@ -40,7 +47,7 @@ class LogSanitizerTest {
     }
 
     @Test
-    void mask_shortValue_masksEverything() {
+    void mask_shortValue() {
 
         assertEquals(
                 "***",
@@ -48,10 +55,18 @@ class LogSanitizerTest {
     }
 
     @Test
-    void mask_longValue_masksFirstFourCharacters() {
+    void mask_exactlyFourCharacters() {
 
         assertEquals(
-                "****efgh",
-                LogSanitizer.mask("abcdefgh"));
+                "****",
+                LogSanitizer.mask("abcd"));
+    }
+
+    @Test
+    void mask_longValue() {
+
+        assertEquals(
+                "****ef",
+                LogSanitizer.mask("abcdef"));
     }
 }

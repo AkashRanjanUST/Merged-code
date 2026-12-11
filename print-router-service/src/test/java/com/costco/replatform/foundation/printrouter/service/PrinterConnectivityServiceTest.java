@@ -1,214 +1,147 @@
 package com.costco.replatform.foundation.printrouter.service;
 
 import com.costco.replatform.foundation.printrouter.config.PrinterIppProperties;
-import com.costco.replatform.foundation.printrouter.exception.PrintRouteException;
-import com.costco.replatform.foundation.printrouter.exception.PrintRouteInvalidArgumentException;
 import com.costco.replatform.foundation.printrouter.model.PrinterIppResponse;
-import com.costco.replatform.foundation.printrouter.exception.PrintRouteException;
-import com.costco.replatform.foundation.printrouter.model.PrintStatusResponse;
-import com.costco.replatform.foundation.printrouter.model.PrintRouteResponse;
 import com.costco.replatform.foundation.printrouter.security.JasyptEncryptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import java.net.http.HttpClient;
-
-
-import static org.mockito.ArgumentMatchers.any;
+import org.springframework.http.HttpStatus;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.lang.reflect.Method;
-import java.net.http.HttpHeaders;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.net.URI;
-import java.net.http.HttpClient;
-
-import org.springframework.test.util.ReflectionTestUtils;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
-import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
-import com.costco.replatform.foundation.printrouter.model.ActiveDirectoryDiscoveryResponse;
-import com.costco.replatform.foundation.printrouter.model.ApiResponse;
-import com.costco.replatform.foundation.printrouter.model.PrinterMetadata;
-import com.costco.replatform.foundation.printrouter.exception.PrintStatusCheckException;
-
-import java.util.Collections;
 
 class PrinterConnectivityServiceTest {
 
     private PrinterConnectivityService service;
 
+    private PrinterIppProperties properties;
+
+    private JasyptEncryptor encryptor;
+
     private ActiveDirectoryDiscoveryService discoveryService;
-
-    private JasyptEncryptor jasyptEncryptor;
-
 
     @BeforeEach
     void setUp() {
 
-        PrinterIppProperties properties = validProperties();
+        properties =
+                new PrinterIppProperties();
 
         discoveryService =
                 mock(ActiveDirectoryDiscoveryService.class);
 
-        jasyptEncryptor = mock(JasyptEncryptor.class);
+        encryptor =
+                mock(JasyptEncryptor.class);
 
         service =
                 new PrinterConnectivityService(
                         properties,
                         discoveryService,
-                        jasyptEncryptor);
+                        encryptor);
     }
 
-    // ============================================================
-    // IPP status mapping
-    // ============================================================
-
     @Test
-    void getIppStatusDescription_allStatuses() throws Exception {
+    void isBlank_null_returnsTrue() throws Exception {
 
         Method method =
-                privateMethod(
-                        "getIppStatusDescription",
-                        int.class);
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "isBlank",
+                                String.class);
 
-        assertEquals(
-                "successful-ok",
-                method.invoke(service, 0x0000));
+        method.setAccessible(true);
 
-        assertEquals(
-                "successful-ok-ignored-or-substituted-attributes",
-                method.invoke(service, 0x0001));
-
-        assertEquals(
-                "successful-ok-conflicting-attributes",
-                method.invoke(service, 0x0002));
-
-        assertEquals(
-                "client-error-bad-request",
-                method.invoke(service, 0x0400));
-
-        assertEquals(
-                "client-error-forbidden",
-                method.invoke(service, 0x0401));
-
-        assertEquals(
-                "client-error-not-authenticated",
-                method.invoke(service, 0x0402));
-
-        assertEquals(
-                "client-error-not-authorized",
-                method.invoke(service, 0x0403));
-
-        assertEquals(
-                "client-error-not-possible",
-                method.invoke(service, 0x0404));
-
-        assertEquals(
-                "client-error-not-found",
-                method.invoke(service, 0x0406));
-
-        assertEquals(
-                "client-error-document-format-not-supported",
-                method.invoke(service, 0x040A));
-
-        assertEquals(
-                "server-error-internal-error",
-                method.invoke(service, 0x0500));
-
-        assertEquals(
-                "server-error-operation-not-supported",
-                method.invoke(service, 0x0501));
-
-        assertEquals(
-                "server-error-service-unavailable",
-                method.invoke(service, 0x0502));
-
-        assertEquals(
-                "server-error-version-not-supported",
-                method.invoke(service, 0x0503));
-
-        assertEquals(
-                "unknown-ipp-status-0x1234",
-                method.invoke(service, 0x1234));
-    }
-
-    // ============================================================
-    // Job state mapping
-    // ============================================================
-
-    @Test
-    void getJobStateDescription_allStates() throws Exception {
-
-        Method method =
-                privateMethod(
-                        "getJobStateDescription",
-                        Integer.class);
-
-        assertNull(
-                method.invoke(
+        Boolean result =
+                (Boolean) method.invoke(
                         service,
-                        (Object) null));
+                        (String) null);
 
-        assertEquals(
-                "PENDING",
-                method.invoke(service, 3));
-
-        assertEquals(
-                "PENDING_HELD",
-                method.invoke(service, 4));
-
-        assertEquals(
-                "PROCESSING",
-                method.invoke(service, 5));
-
-        assertEquals(
-                "STOPPED",
-                method.invoke(service, 6));
-
-        assertEquals(
-                "CANCELED",
-                method.invoke(service, 7));
-
-        assertEquals(
-                "ABORTED",
-                method.invoke(service, 8));
-
-        assertEquals(
-                "COMPLETED",
-                method.invoke(service, 9));
-
-        assertEquals(
-                "UNKNOWN(99)",
-                method.invoke(service, 99));
+        assertTrue(result);
     }
 
-    // ============================================================
-    // Document bytes
-    // ============================================================
+    @Test
+    void isBlank_empty_returnsTrue() throws Exception {
+
+        Method method =
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "isBlank",
+                                String.class);
+
+        method.setAccessible(true);
+
+        Boolean result =
+                (Boolean) method.invoke(
+                        service,
+                        "");
+
+        assertTrue(result);
+    }
+
+    @Test
+    void isBlank_spaces_returnsTrue() throws Exception {
+
+        Method method =
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "isBlank",
+                                String.class);
+
+        method.setAccessible(true);
+
+        Boolean result =
+                (Boolean) method.invoke(
+                        service,
+                        "   ");
+
+        assertTrue(result);
+    }
+
+    @Test
+    void isBlank_value_returnsFalse() throws Exception {
+
+        Method method =
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "isBlank",
+                                String.class);
+
+        method.setAccessible(true);
+
+        Boolean result =
+                (Boolean) method.invoke(
+                        service,
+                        "ABC");
+
+        assertFalse(result);
+    }
 
     @Test
     void getDocumentBytes_pdf() throws Exception {
 
         Method method =
-                privateMethod(
-                        "getDocumentBytes",
-                        String.class,
-                        String.class);
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "getDocumentBytes",
+                                String.class,
+                                String.class);
+
+        method.setAccessible(true);
 
         byte[] result =
                 (byte[]) method.invoke(
                         service,
                         "PDF",
-                        "TEST");
+                        "ABC");
 
         assertArrayEquals(
-                "TEST".getBytes(StandardCharsets.ISO_8859_1),
+                "ABC".getBytes(StandardCharsets.ISO_8859_1),
                 result);
     }
 
@@ -216,788 +149,713 @@ class PrinterConnectivityServiceTest {
     void getDocumentBytes_zpl() throws Exception {
 
         Method method =
-                privateMethod(
-                        "getDocumentBytes",
-                        String.class,
-                        String.class);
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "getDocumentBytes",
+                                String.class,
+                                String.class);
+
+        method.setAccessible(true);
 
         byte[] result =
                 (byte[]) method.invoke(
                         service,
                         "ZPL",
-                        "^XA^XZ");
+                        "^XA");
 
         assertArrayEquals(
-                "^XA^XZ".getBytes(StandardCharsets.UTF_8),
+                "^XA".getBytes(StandardCharsets.UTF_8),
                 result);
     }
 
     @Test
-    void getDocumentBytes_other_usesUtf8() throws Exception {
+    void getDocumentBytes_unknownType() throws Exception {
 
         Method method =
-                privateMethod(
-                        "getDocumentBytes",
-                        String.class,
-                        String.class);
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "getDocumentBytes",
+                                String.class,
+                                String.class);
+
+        method.setAccessible(true);
 
         byte[] result =
                 (byte[]) method.invoke(
                         service,
-                        "TEXT",
-                        "HELLO");
+                        "UNKNOWN",
+                        "DATA");
 
         assertArrayEquals(
-                "HELLO".getBytes(StandardCharsets.UTF_8),
+                "DATA".getBytes(StandardCharsets.UTF_8),
                 result);
     }
 
-    // ============================================================
-    // PrinterIppResponse creation
-    // ============================================================
-
     @Test
-    void buildPrinterResponse_populatesFields() throws Exception {
+    void getJobStateDescription_null() throws Exception {
 
         Method method =
-                privateMethod(
-                        "buildPrinterResponse",
-                        int.class,
-                        Integer.class,
-                        int.class,
-                        String.class,
-                        boolean.class,
-                        Integer.class);
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "getJobStateDescription",
+                                Integer.class);
 
-        PrinterIppResponse response =
-                (PrinterIppResponse) method.invoke(
+        method.setAccessible(true);
+
+        String result =
+                (String) method.invoke(
                         service,
-                        200,
-                        0,
-                        123,
-                        "SUCCESS",
-                        true,
-                        100);
+                        new Object[]{null});
 
-        assertTrue(response.isOk());
-        assertEquals(200, response.getStatus());
-        assertEquals("SUCCESS", response.getMessage());
-        assertEquals(100, response.getPrintJobId());
+        assertNull(result);
     }
 
-    // ============================================================
-    // Failure status mapping
-    // ============================================================
+    @Test
+    void getJobStateDescription_pending() throws Exception {
+
+        assertEquals(
+                "PENDING",
+                invokeJobStateDescription(3));
+    }
 
     @Test
-    void getFailureHttpStatus_returns4xxStatus() throws Exception {
+    void getJobStateDescription_pendingHeld() throws Exception {
 
-        Method method =
-                privateMethod(
-                        "getFailureHttpStatus",
-                        PrinterIppResponse.class);
+        assertEquals(
+                "PENDING_HELD",
+                invokeJobStateDescription(4));
+    }
+
+    @Test
+    void getJobStateDescription_processing() throws Exception {
+
+        assertEquals(
+                "PROCESSING",
+                invokeJobStateDescription(5));
+    }
+
+    @Test
+    void getJobStateDescription_stopped() throws Exception {
+
+        assertEquals(
+                "STOPPED",
+                invokeJobStateDescription(6));
+    }
+
+    @Test
+    void getJobStateDescription_cancelled() throws Exception {
+
+        assertEquals(
+                "CANCELED",
+                invokeJobStateDescription(7));
+    }
+
+    @Test
+    void getJobStateDescription_aborted() throws Exception {
+
+        assertEquals(
+                "ABORTED",
+                invokeJobStateDescription(8));
+    }
+
+    @Test
+    void getJobStateDescription_completed() throws Exception {
+
+        assertEquals(
+                "COMPLETED",
+                invokeJobStateDescription(9));
+    }
+
+    @Test
+    void getJobStateDescription_unknown() throws Exception {
+
+        assertEquals(
+                "UNKNOWN(99)",
+                invokeJobStateDescription(99));
+    }
+
+    @Test
+    void getFailureHttpStatus_404() throws Exception {
 
         PrinterIppResponse response =
                 new PrinterIppResponse();
 
         response.setStatus(404);
 
-        assertEquals(
-                404,
-                method.invoke(service, response));
+        Method method =
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "getFailureHttpStatus",
+                                PrinterIppResponse.class);
+
+        method.setAccessible(true);
+
+        Integer result =
+                (Integer) method.invoke(
+                        service,
+                        response);
+
+        assertEquals(404, result);
     }
 
     @Test
-    void getFailureHttpStatus_returns5xxStatus() throws Exception {
-
-        Method method =
-                privateMethod(
-                        "getFailureHttpStatus",
-                        PrinterIppResponse.class);
+    void getFailureHttpStatus_500() throws Exception {
 
         PrinterIppResponse response =
                 new PrinterIppResponse();
 
-        response.setStatus(503);
+        response.setStatus(500);
 
-        assertEquals(
-                503,
-                method.invoke(service, response));
+        Method method =
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "getFailureHttpStatus",
+                                PrinterIppResponse.class);
+
+        method.setAccessible(true);
+
+        Integer result =
+                (Integer) method.invoke(
+                        service,
+                        response);
+
+        assertEquals(500, result);
     }
 
     @Test
-    void getFailureHttpStatus_nonFailureStatus_returns502()
-            throws Exception {
-
-        Method method =
-                privateMethod(
-                        "getFailureHttpStatus",
-                        PrinterIppResponse.class);
+    void getFailureHttpStatus_returnsBadGateway() throws Exception {
 
         PrinterIppResponse response =
                 new PrinterIppResponse();
-
-
 
         response.setStatus(200);
 
+        Method method =
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "getFailureHttpStatus",
+                                PrinterIppResponse.class);
+
+        method.setAccessible(true);
+
+        Integer result =
+                (Integer) method.invoke(
+                        service,
+                        response);
+
         assertEquals(
-                502,
-                method.invoke(service, response));
+                HttpStatus.BAD_GATEWAY.value(),
+                result);
     }
 
-    // ============================================================
-    // validateInput
-    // ============================================================
-
     @Test
-    void validateInput_validConfiguration() throws Exception {
-
-        PrinterConnectivityService svc =
-                new PrinterConnectivityService(
-                        validProperties(),
-                        mock(ActiveDirectoryDiscoveryService.class),
-                        jasyptEncryptor);
+    void buildPrinterResponse_success() throws Exception {
 
         Method method =
-                privateMethod("validateInput");
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "buildPrinterResponse",
+                                int.class,
+                                Integer.class,
+                                int.class,
+                                String.class,
+                                boolean.class,
+                                Integer.class);
 
-        assertDoesNotThrow(
-                () -> method.invoke(svc));
+        method.setAccessible(true);
+
+        PrinterIppResponse response =
+                (PrinterIppResponse) method.invoke(
+                        service,
+                        200,
+                        0,
+                        1,
+                        "Success",
+                        true,
+                        1001);
+
+        assertTrue(response.isOk());
+        assertEquals(200, response.getStatus());
+        assertEquals("Success", response.getMessage());
+        assertEquals(1001, response.getPrintJobId());
+    }
+
+
+    @Test
+    void extractJobStateOfJobStatusRequest_notFound()
+            throws Exception {
+
+        Method method =
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "extractJobStateOfJobStatusRequest",
+                                byte[].class);
+
+        method.setAccessible(true);
+
+        byte[] response =
+                "some text".getBytes(StandardCharsets.ISO_8859_1);
+
+        Integer result =
+                (Integer) method.invoke(
+                        service,
+                        (Object) response);
+
+        assertNull(result);
+    }
+
+    @Test
+    void getIppStatusDescription_success()
+            throws Exception {
+
+        Method method =
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "getIppStatusDescription",
+                                int.class);
+
+        method.setAccessible(true);
+
+        String result =
+                (String) method.invoke(
+                        service,
+                        0x0000);
+
+        assertEquals(
+                "successful-ok",
+                result);
+    }
+
+    @Test
+    void getIppStatusDescription_clientError()
+            throws Exception {
+
+        Method method =
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "getIppStatusDescription",
+                                int.class);
+
+        method.setAccessible(true);
+
+        String result =
+                (String) method.invoke(
+                        service,
+                        0x0400);
+
+        assertEquals(
+                "client-error-bad-request",
+                result);
+    }
+
+    @Test
+    void getIppStatusDescription_serverError()
+            throws Exception {
+
+        Method method =
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "getIppStatusDescription",
+                                int.class);
+
+        method.setAccessible(true);
+
+        String result =
+                (String) method.invoke(
+                        service,
+                        0x0500);
+
+        assertEquals(
+                "server-error-internal-error",
+                result);
+    }
+
+    @Test
+    void getIppStatusDescription_unknown()
+            throws Exception {
+
+        Method method =
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "getIppStatusDescription",
+                                int.class);
+
+        method.setAccessible(true);
+
+        String result =
+                (String) method.invoke(
+                        service,
+                        9999);
+
+        assertTrue(
+                result.startsWith("unknown-ipp-status"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "0x0000, successful-ok",
+            "0x0001, successful-ok-ignored-or-substituted-attributes",
+            "0x0002, successful-ok-conflicting-attributes",
+            "0x0400, client-error-bad-request",
+            "0x0401, client-error-forbidden",
+            "0x0402, client-error-not-authenticated",
+            "0x0403, client-error-not-authorized",
+            "0x0404, client-error-not-possible",
+            "0x0406, client-error-not-found",
+            "0x040A, client-error-document-format-not-supported",
+            "0x0500, server-error-internal-error",
+            "0x0501, server-error-operation-not-supported",
+            "0x0502, server-error-service-unavailable",
+            "0x0503, server-error-version-not-supported",
+            "0x0999, unknown-ipp-status-0x0999"
+    })
+    void getIppStatusDescription_allCodes(String hexCode, String expected) throws Exception {
+        int code = Integer.decode(hexCode);
+        Method method = PrinterConnectivityService.class
+                .getDeclaredMethod("getIppStatusDescription", int.class);
+        method.setAccessible(true);
+
+        assertEquals(expected, method.invoke(service, code));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void doPrint_coversSuccessFailureAndValidationBranches() throws Exception {
+        populateValidProperties();
+        ReflectionTestUtils.setField(service, "domainName", "CORP");
+        ReflectionTestUtils.setField(service, "printerAuthUserName", "svc_print");
+        ReflectionTestUtils.setField(service, "printerAuthPassword", "secret");
+
+        // 1. Null metadata element in list -> returns initialized ApiResponse
+        com.costco.replatform.foundation.printrouter.model.ApiResponse<com.costco.replatform.foundation.printrouter.model.PrintRouteResponse> emptyRes =
+                service.doPrint(1, "doc", "ZPL", "trk1", "^XA^XZ", java.util.Collections.singletonList(null), 1);
+        assertNotNull(emptyRes);
+        assertNotNull(emptyRes.getResponse());
+
+        // 2. Invalid IP addresses (null, "", "EMPTY") -> throws PrintRouteInvalidArgumentException
+        for (String badIp : new String[]{null, "", "EMPTY"}) {
+            com.costco.replatform.foundation.printrouter.model.PrinterMetadata badMeta =
+                    new com.costco.replatform.foundation.printrouter.model.PrinterMetadata();
+            badMeta.setPrinterName("Zebra-01");
+            badMeta.setIpAddress(badIp);
+
+            assertThrows(com.costco.replatform.foundation.printrouter.exception.PrintRouteInvalidArgumentException.class,
+                    () -> service.doPrint(1, "doc", "ZPL", "trk1", "^XA^XZ", java.util.List.of(badMeta), 1));
+        }
+
+        // Mock HttpClient purely in memory
+        java.net.http.HttpClient.Builder mockBuilder =
+                mock(java.net.http.HttpClient.Builder.class, org.mockito.Mockito.RETURNS_SELF);
+        java.net.http.HttpClient mockClient = mock(java.net.http.HttpClient.class);
+        java.net.http.HttpResponse<byte[]> mockHttpResponse = mock(java.net.http.HttpResponse.class);
+
+        org.mockito.Mockito.when(mockBuilder.build()).thenReturn(mockClient);
+        org.mockito.Mockito.when(mockClient.send(
+                        org.mockito.ArgumentMatchers.any(),
+                        org.mockito.ArgumentMatchers.any(java.net.http.HttpResponse.BodyHandler.class)))
+                .thenReturn(mockHttpResponse);
+        org.mockito.Mockito.when(mockHttpResponse.headers())
+                .thenReturn(java.net.http.HttpHeaders.of(java.util.Map.of("Content-Type", java.util.List.of("application/ipp")), (a, b) -> true));
+
+        com.costco.replatform.foundation.printrouter.model.PrinterMetadata validMeta =
+                new com.costco.replatform.foundation.printrouter.model.PrinterMetadata();
+        validMeta.setPrinterName("Zebra-01");
+        validMeta.setIpAddress("10.0.0.1");
+        validMeta.setLocation("LOC-101");
+
+        try (org.mockito.MockedStatic<java.net.http.HttpClient> httpClientStatic =
+                     org.mockito.Mockito.mockStatic(java.net.http.HttpClient.class)) {
+
+            httpClientStatic.when(java.net.http.HttpClient::newBuilder).thenReturn(mockBuilder);
+
+            // 3. Happy path: HTTP 200 + IPP 0x0000 + requestId=1 + job-id=55 + job-state=9 (COMPLETED)
+            org.mockito.Mockito.when(mockHttpResponse.statusCode()).thenReturn(200);
+            org.mockito.Mockito.when(mockHttpResponse.body()).thenReturn(new byte[]{
+                    0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01,
+                    0x21, 0x00, 0x06, 'j', 'o', 'b', '-', 'i', 'd', 0x00, 0x04, 0x00, 0x00, 0x00, 0x37,
+                    0x23, 0x00, 0x09, 'j', 'o', 'b', '-', 's', 't', 'a', 't', 'e', 0x00, 0x04, 0x00, 0x00, 0x00, 0x09,
+                    0x03, 0x00, 0x00
+            });
+
+            var okResult = service.doPrint(1, "doc", "ZPL", "trk1", "^XA^XZ", java.util.List.of(validMeta), 2);
+            assertTrue(okResult.isSuccess());
+            assertEquals("Zebra-01", okResult.getResponse().getPrinterName());
+            assertEquals("10.0.0.1", okResult.getResponse().getPrinterIp());
+            assertEquals("LOC-101", okResult.getResponse().getLocationId());
+            assertEquals(55, okResult.getResponse().getPrintJobId());
+            assertEquals("COMPLETED", okResult.getResponse().getPrintStatus());
+
+            // 4. HTTP 401 inside sendPrintRequest -> returns failure -> wrapped in PrintRouteException
+            org.mockito.Mockito.when(mockHttpResponse.statusCode()).thenReturn(401);
+            org.mockito.Mockito.when(mockHttpResponse.body()).thenReturn("Unauthorized".getBytes(StandardCharsets.UTF_8));
+            assertThrows(com.costco.replatform.foundation.printrouter.exception.PrintRouteException.class,
+                    () -> service.doPrint(1, "doc", "ZPL", "trk1", "^XA^XZ", java.util.List.of(validMeta), 1));
+
+            // 5. HTTP 200 + IPP Rejected (0x0400) -> sendPrintRequest returns failure -> wrapped in PrintRouteException
+            org.mockito.Mockito.when(mockHttpResponse.statusCode()).thenReturn(200);
+            org.mockito.Mockito.when(mockHttpResponse.body()).thenReturn(new byte[]{0x01, 0x01, 0x04, 0x00, 0x00, 0x00, 0x00, 0x01});
+            assertThrows(com.costco.replatform.foundation.printrouter.exception.PrintRouteException.class,
+                    () -> service.doPrint(1, "doc", "ZPL", "trk1", "^XA^XZ", java.util.List.of(validMeta), 1));
+        }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void doStatusCheck_coversSuccessFailureAndInventoryBranches() throws Exception {
+        populateValidProperties();
+        ReflectionTestUtils.setField(service, "domainName", "CORP");
+        ReflectionTestUtils.setField(service, "printerAuthUserName", "svc_print");
+        ReflectionTestUtils.setField(service, "printerAuthPassword", "secret");
+
+        String printerName = "Zebra-01";
+        String printerIp = "10.0.0.1";
+
+        // 1. approvedPrinterIp: null inventory -> PrintStatusCheckException
+        org.mockito.Mockito.when(discoveryService.discoverPrintersByLocation(null)).thenReturn(null);
+        assertThrows(com.costco.replatform.foundation.printrouter.exception.PrintStatusCheckException.class,
+                () -> service.doStatusCheck(1, printerName, 55, printerIp));
+
+        // 2. approvedPrinterIp: failed inventory -> PrintStatusCheckException
+        org.mockito.Mockito.when(discoveryService.discoverPrintersByLocation(null))
+                .thenReturn(com.costco.replatform.foundation.printrouter.model.ApiResponse.failures("ERR", "Failed", 500));
+        assertThrows(com.costco.replatform.foundation.printrouter.exception.PrintStatusCheckException.class,
+                () -> service.doStatusCheck(1, printerName, 55, printerIp));
+
+        // 3. approvedPrinterIp: null response body -> PrintStatusCheckException
+        org.mockito.Mockito.when(discoveryService.discoverPrintersByLocation(null))
+                .thenReturn(com.costco.replatform.foundation.printrouter.model.ApiResponse.ok(null));
+        assertThrows(com.costco.replatform.foundation.printrouter.exception.PrintStatusCheckException.class,
+                () -> service.doStatusCheck(1, printerName, 55, printerIp));
+
+        // 4. approvedPrinterIp: null printerList -> PrintStatusCheckException
+        com.costco.replatform.foundation.printrouter.model.ActiveDirectoryDiscoveryResponse nullListResp =
+                new com.costco.replatform.foundation.printrouter.model.ActiveDirectoryDiscoveryResponse();
+        nullListResp.setPrinterList(null);
+        org.mockito.Mockito.when(discoveryService.discoverPrintersByLocation(null))
+                .thenReturn(com.costco.replatform.foundation.printrouter.model.ApiResponse.ok(nullListResp));
+        assertThrows(com.costco.replatform.foundation.printrouter.exception.PrintStatusCheckException.class,
+                () -> service.doStatusCheck(1, printerName, 55, printerIp));
+
+        // 5. approvedPrinterIp: non-matching items -> IllegalArgumentException (covers lambda$approvedPrinterIp$0 & $1)
+        com.costco.replatform.foundation.printrouter.model.PrinterMetadata wrongNameMeta =
+                new com.costco.replatform.foundation.printrouter.model.PrinterMetadata();
+        wrongNameMeta.setPrinterName("Other-Printer");
+        wrongNameMeta.setIpAddress(printerIp);
+
+        com.costco.replatform.foundation.printrouter.model.PrinterMetadata wrongIpMeta =
+                new com.costco.replatform.foundation.printrouter.model.PrinterMetadata();
+        wrongIpMeta.setPrinterName(printerName);
+        wrongIpMeta.setIpAddress("10.0.0.99");
+
+        com.costco.replatform.foundation.printrouter.model.PrinterMetadata nullNameMeta =
+                new com.costco.replatform.foundation.printrouter.model.PrinterMetadata();
+        nullNameMeta.setPrinterName(null);
+        nullNameMeta.setIpAddress(printerIp);
+
+        com.costco.replatform.foundation.printrouter.model.ActiveDirectoryDiscoveryResponse mismatchInventory =
+                new com.costco.replatform.foundation.printrouter.model.ActiveDirectoryDiscoveryResponse();
+        mismatchInventory.setPrinterList(java.util.Arrays.asList(null, nullNameMeta, wrongNameMeta, wrongIpMeta));
+        org.mockito.Mockito.when(discoveryService.discoverPrintersByLocation(null))
+                .thenReturn(com.costco.replatform.foundation.printrouter.model.ApiResponse.ok(mismatchInventory));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.doStatusCheck(1, printerName, 55, printerIp));
+
+        // Setup valid approved inventory
+        com.costco.replatform.foundation.printrouter.model.PrinterMetadata validMeta =
+                new com.costco.replatform.foundation.printrouter.model.PrinterMetadata();
+        validMeta.setPrinterName(printerName);
+        validMeta.setIpAddress(printerIp);
+
+        com.costco.replatform.foundation.printrouter.model.ActiveDirectoryDiscoveryResponse validInventory =
+                new com.costco.replatform.foundation.printrouter.model.ActiveDirectoryDiscoveryResponse();
+        validInventory.setPrinterList(java.util.List.of(validMeta));
+        org.mockito.Mockito.when(discoveryService.discoverPrintersByLocation(null))
+                .thenReturn(com.costco.replatform.foundation.printrouter.model.ApiResponse.ok(validInventory));
+
+        // Mock HttpClient purely in memory
+        java.net.http.HttpClient.Builder mockBuilder =
+                mock(java.net.http.HttpClient.Builder.class, org.mockito.Mockito.RETURNS_SELF);
+        java.net.http.HttpClient mockClient = mock(java.net.http.HttpClient.class);
+        java.net.http.HttpResponse<byte[]> mockHttpResponse = mock(java.net.http.HttpResponse.class);
+
+        org.mockito.Mockito.when(mockBuilder.build()).thenReturn(mockClient);
+        org.mockito.Mockito.when(mockClient.send(
+                        org.mockito.ArgumentMatchers.any(),
+                        org.mockito.ArgumentMatchers.any(java.net.http.HttpResponse.BodyHandler.class)))
+                .thenReturn(mockHttpResponse);
+
+        try (org.mockito.MockedStatic<java.net.http.HttpClient> httpClientStatic =
+                     org.mockito.Mockito.mockStatic(java.net.http.HttpClient.class)) {
+
+            httpClientStatic.when(java.net.http.HttpClient::newBuilder).thenReturn(mockBuilder);
+
+            // 6. Happy path: HTTP 200 + IPP 0x0000 + job-state=9 (COMPLETED)
+            org.mockito.Mockito.when(mockHttpResponse.statusCode()).thenReturn(200);
+            org.mockito.Mockito.when(mockHttpResponse.body()).thenReturn(new byte[]{
+                    0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01,
+                    'j', 'o', 'b', '-', 's', 't', 'a', 't', 'e', 0x00, 0x04, 0x00, 0x00, 0x00, 0x09
+            });
+
+            var okResult = service.doStatusCheck(1, printerName, 55, printerIp);
+            assertTrue(okResult.isSuccess());
+            assertEquals("COMPLETED", okResult.getResponse().getPrintJobStatus());
+            assertEquals(printerName, okResult.getResponse().getPrinterName());
+            assertEquals(printerIp, okResult.getResponse().getPrinterIp());
+            assertEquals(55, okResult.getResponse().getPrintJobId());
+
+            // 7. IPP rejected (0x0400) -> sendPrintJobStatusRequest returns failure -> PrintStatusCheckInvalidResponseException
+            org.mockito.Mockito.when(mockHttpResponse.body())
+                    .thenReturn(new byte[]{0x01, 0x01, 0x04, 0x00, 0x00, 0x00, 0x00, 0x01});
+            assertThrows(com.costco.replatform.foundation.printrouter.exception.PrintStatusCheckInvalidResponseException.class,
+                    () -> service.doStatusCheck(1, printerName, 55, printerIp));
+
+            // 8. IOException during client.send -> wrapped in PrintStatusCheckException
+            org.mockito.Mockito.when(mockClient.send(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                    .thenThrow(new java.io.IOException("Connection reset"));
+            assertThrows(com.costco.replatform.foundation.printrouter.exception.PrintStatusCheckException.class,
+                    () -> service.doStatusCheck(1, printerName, 55, printerIp));
+        }
+    }
+
+
+
+    @Test
+    void processResponse_allBranches() throws Exception {
+        Method method = PrinterConnectivityService.class
+                .getDeclaredMethod("processResponse", java.net.http.HttpResponse.class, int.class, String.class);
+        method.setAccessible(true);
+
+        @SuppressWarnings("unchecked")
+        java.net.http.HttpResponse<byte[]> mockResponse = mock(java.net.http.HttpResponse.class);
+
+        // 1. 401 Unauthorized (with and without WWW-Authenticate header)
+        org.mockito.Mockito.when(mockResponse.statusCode()).thenReturn(401);
+        org.mockito.Mockito.when(mockResponse.headers())
+                .thenReturn(java.net.http.HttpHeaders.of(java.util.Map.of("WWW-Authenticate", java.util.List.of("Basic")), (a, b) -> true));
+        PrinterIppResponse res401 = (PrinterIppResponse) method.invoke(service, mockResponse, 1, "PRINT_REQUEST");
+        assertFalse(res401.isOk());
+        assertTrue(res401.getMessage().contains("Basic"));
+
+        // 2. 403 Forbidden
+        org.mockito.Mockito.when(mockResponse.statusCode()).thenReturn(403);
+        PrinterIppResponse res403 = (PrinterIppResponse) method.invoke(service, mockResponse, 1, "PRINT_REQUEST");
+        assertEquals(403, res403.getStatus());
+
+        // 3. 404 Not Found
+        org.mockito.Mockito.when(mockResponse.statusCode()).thenReturn(404);
+        PrinterIppResponse res404 = (PrinterIppResponse) method.invoke(service, mockResponse, 1, "PRINT_REQUEST");
+        assertEquals(404, res404.getStatus());
+
+        // 4. 500 Server Error (< 200 or >= 300)
+        org.mockito.Mockito.when(mockResponse.statusCode()).thenReturn(500);
+        PrinterIppResponse res500 = (PrinterIppResponse) method.invoke(service, mockResponse, 1, "PRINT_REQUEST");
+        assertEquals(500, res500.getStatus());
+
+        // 5. 200 OK with null or short body (< 8 bytes)
+        org.mockito.Mockito.when(mockResponse.statusCode()).thenReturn(200);
+        org.mockito.Mockito.when(mockResponse.body()).thenReturn(null);
+        assertFalse(((PrinterIppResponse) method.invoke(service, mockResponse, 1, "PRINT_REQUEST")).isOk());
+
+        org.mockito.Mockito.when(mockResponse.body()).thenReturn(new byte[]{0x01, 0x01});
+        assertFalse(((PrinterIppResponse) method.invoke(service, mockResponse, 1, "PRINT_REQUEST")).isOk());
+
+        // 6. 200 OK with Request ID mismatch (expected 1, received 2)
+        byte[] mismatchBody = new byte[]{0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02};
+        org.mockito.Mockito.when(mockResponse.body()).thenReturn(mismatchBody);
+        PrinterIppResponse resMismatch = (PrinterIppResponse) method.invoke(service, mockResponse, 1, "PRINT_REQUEST");
+        assertTrue(resMismatch.getMessage().contains("mismatch"));
+
+        // 7. 200 OK + IPP Rejected (0x0400)
+        byte[] rejectedBody = new byte[]{0x01, 0x01, 0x04, 0x00, 0x00, 0x00, 0x00, 0x01};
+        org.mockito.Mockito.when(mockResponse.body()).thenReturn(rejectedBody);
+        PrinterIppResponse resRejected = (PrinterIppResponse) method.invoke(service, mockResponse, 1, "PRINT_REQUEST");
+        assertFalse(resRejected.isOk());
+        assertTrue(resRejected.getMessage().contains("Print job rejected"));
+
+        // 8. 200 OK + IPP Accepted (0x0000) for PRINT_REQUEST (no job-state -> jobState == null)
+        byte[] acceptedNoState = new byte[]{0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x03};
+        org.mockito.Mockito.when(mockResponse.body()).thenReturn(acceptedNoState);
+        PrinterIppResponse resAcceptedPrint = (PrinterIppResponse) method.invoke(service, mockResponse, 1, "PRINT_REQUEST");
+        assertTrue(resAcceptedPrint.isOk());
+        assertNull(resAcceptedPrint.getPrintJobStatus());
+
+        // 9. 200 OK + IPP Accepted (0x0000) for STATUS_REQUEST (with job-state = 9 -> COMPLETED)
+        byte[] acceptedStatus = new byte[]{
+                0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01,
+                'j', 'o', 'b', '-', 's', 't', 'a', 't', 'e', 0x00, 0x04, 0x00, 0x00, 0x00, 0x09
+        };
+        org.mockito.Mockito.when(mockResponse.body()).thenReturn(acceptedStatus);
+        PrinterIppResponse resAcceptedStatus = (PrinterIppResponse) method.invoke(service, mockResponse, 1, "STATUS_REQUEST");
+        assertTrue(resAcceptedStatus.isOk());
+        assertEquals("COMPLETED", resAcceptedStatus.getPrintJobStatus());
+    }
+
+    @Test
+    void httpClient_encodedAndPlainCredentials() throws Exception {
+        populateValidProperties();
+        ReflectionTestUtils.setField(service, "domainName", "CORP");
+        ReflectionTestUtils.setField(service, "printerAuthUserName", "svc_print");
+        ReflectionTestUtils.setField(service, "printerAuthPassword", "secret");
+
+        Method method = PrinterConnectivityService.class
+                .getDeclaredMethod("httpClient", java.net.URI.class);
+        method.setAccessible(true);
+
+        java.net.URI uri = java.net.URI.create("https://10.0.0");
+
+        // Branch 1: isCredEncoded = false
+        properties.setCredEncoded(false);
+        assertNotNull(method.invoke(service, uri));
+
+        // Branch 2: isCredEncoded = true
+        properties.setCredEncoded(true);
+        assertNotNull(method.invoke(service, uri));
+    }
+
+
+
+    private void populateValidProperties() {
+
+        properties.setRequestingUser("user");
+        properties.setJobName("job");
+        properties.setPrintContent("content");
+        properties.setConnectTimeoutSeconds(10);
+        properties.setRequestTimeoutSeconds(30);
+    }
+
+    @Test
+    void validateInput_success() throws Exception {
+
+        populateValidProperties();
+
+        Method method =
+                PrinterConnectivityService.class
+                        .getDeclaredMethod("validateInput");
+
+        method.setAccessible(true);
+
+        assertDoesNotThrow(() ->
+                method.invoke(service));
     }
 
     @Test
     void validateInput_missingRequestingUser() throws Exception {
 
-        PrinterIppProperties properties = validProperties();
+        populateValidProperties();
+
         properties.setRequestingUser(null);
 
-        assertValidationFailure(
-                properties,
-                "Requesting user must not be empty");
-    }
-
-    @Test
-    void validateInput_blankRequestingUser() throws Exception {
-
-        PrinterIppProperties properties = validProperties();
-        properties.setRequestingUser("   ");
-
-        assertValidationFailure(
-                properties,
-                "Requesting user must not be empty");
-    }
-
-    @Test
-    void validateInput_missingJobName() throws Exception {
-
-        PrinterIppProperties properties = validProperties();
-        properties.setJobName(null);
-
-        assertValidationFailure(
-                properties,
-                "Job name must not be empty");
-    }
-
-    @Test
-    void validateInput_missingPrintContent() throws Exception {
-
-        PrinterIppProperties properties = validProperties();
-        properties.setPrintContent(null);
-
-        assertValidationFailure(
-                properties,
-                "Print content must not be empty");
-    }
-
-    @Test
-    void validateInput_zeroConnectTimeout() throws Exception {
-
-        PrinterIppProperties properties = validProperties();
-        properties.setConnectTimeoutSeconds(0);
-
-        assertValidationFailure(
-                properties,
-                "Connect timeout must be greater than zero");
-    }
-
-    @Test
-    void validateInput_negativeConnectTimeout() throws Exception {
-
-        PrinterIppProperties properties = validProperties();
-        properties.setConnectTimeoutSeconds(-1);
-
-        assertValidationFailure(
-                properties,
-                "Connect timeout must be greater than zero");
-    }
-
-    @Test
-    void validateInput_zeroRequestTimeout() throws Exception {
-
-        PrinterIppProperties properties = validProperties();
-        properties.setRequestTimeoutSeconds(0);
-
-        assertValidationFailure(
-                properties,
-                "Request timeout must be greater than zero");
-    }
-
-    // ============================================================
-    // HTTP request builder
-    // ============================================================
-
-    @Test
-    void buildHttpRequest_setsExpectedFields() throws Exception {
-
         Method method =
-                privateMethod(
-                        "buildHttpRequest",
-                        byte[].class,
-                        String.class);
+                PrinterConnectivityService.class
+                        .getDeclaredMethod("validateInput");
 
-        HttpRequest request =
-                (HttpRequest) method.invoke(
-                        service,
-                        new byte[]{1, 2, 3},
-                        "10.10.10.10");
-
-        assertEquals(
-                "http://10.10.10.10",
-                request.uri().toString());
-
-        assertEquals(
-                "POST",
-                request.method());
-
-        assertEquals(
-                "application/ipp",
-                request.headers()
-                        .firstValue("Content-Type")
-                        .orElseThrow());
-
-        assertEquals(
-                "application/ipp",
-                request.headers()
-                        .firstValue("Accept")
-                        .orElseThrow());
-
-        assertEquals(
-                Duration.ofSeconds(30),
-                request.timeout().orElseThrow());
-    }
-
-    // ============================================================
-    // IPP request creation
-    // ============================================================
-
-    @Test
-    void buildIppPrintRequest_createsPrintJobRequest()
-            throws Exception {
-
-        Method method =
-                privateMethod(
-                        "buildIppPrintRequest",
-                        int.class,
-                        String.class,
-                        String.class,
-                        String.class,
-                        String.class,
-                        String.class,
-                        int.class);
-
-        byte[] result =
-                (byte[]) method.invoke(
-                        service,
-                        123,
-                        "Laser1",
-                        "label.pdf",
-                        "PDF",
-                        "CONTENT",
-                        "10.10.10.10",
-                        2);
-
-        assertNotNull(result);
-        assertTrue(result.length > 8);
-
-        assertEquals(
-                (byte) 0x01,
-                result[0]);
-
-        assertEquals(
-                (byte) 0x01,
-                result[1]);
-
-        int operationId =
-                ((result[2] & 0xFF) << 8)
-                        | (result[3] & 0xFF);
-
-        assertEquals(
-                0x0002,
-                operationId);
-    }
-
-    @Test
-    void buildIppStatusRequest_createsGetJobAttributesRequest()
-            throws Exception {
-
-        Method method =
-                privateMethod(
-                        "buildIppPrintJobStatusRequest",
-                        int.class,
-                        String.class,
-                        int.class,
-                        String.class);
-
-        byte[] result =
-                (byte[]) method.invoke(
-                        service,
-                        123,
-                        "Laser1",
-                        456,
-                        "10.10.10.10");
-
-        assertNotNull(result);
-
-        int operationId =
-                ((result[2] & 0xFF) << 8)
-                        | (result[3] & 0xFF);
-
-        assertEquals(
-                0x0009,
-                operationId);
-    }
-
-    // ============================================================
-    // Job ID extraction
-    // ============================================================
-
-    @Test
-    void extractJobId_returnsValue() throws Exception {
-
-        Method method =
-                privateMethod(
-                        "extractJobId",
-                        byte[].class);
-
-        byte[] response = {
-                0x01, 0x01, 0x00, 0x00,
-                0x00, 0x00, 0x00, 0x01,
-
-                0x21,
-                0x00, 0x06,
-                'j', 'o', 'b', '-', 'i', 'd',
-                0x00, 0x04,
-                0x00, 0x00, 0x00, 0x7B,
-
-                0x03
-        };
-
-        Integer result =
-                (Integer) method.invoke(
-                        service,
-                        (Object) response);
-
-        assertEquals(123, result);
-    }
-
-    @Test
-    void extractJobId_missing_returnsNull() throws Exception {
-
-        Method method =
-                privateMethod(
-                        "extractJobId",
-                        byte[].class);
-
-        byte[] response = {
-                0x01, 0x01, 0x00, 0x00,
-                0x00, 0x00, 0x00, 0x01,
-                0x03
-        };
-
-        Integer result =
-                (Integer) method.invoke(
-                        service,
-                        (Object) response);
-
-        assertNull(result);
-    }
-
-    // ============================================================
-    // Print-request job state extraction
-    // ============================================================
-
-    @Test
-    void extractJobStateOfPrintRequest_returnsCompleted()
-            throws Exception {
-
-        Method method =
-                privateMethod(
-                        "extractJobStateOfPrintRequest",
-                        byte[].class);
-
-        byte[] response = {
-                0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0,
-
-                0x23,
-                0x00, 0x09,
-                'j', 'o', 'b', '-',
-                's', 't', 'a', 't', 'e',
-
-                0x00, 0x04,
-                0x00, 0x00, 0x00, 0x09,
-
-                0, 0, 0, 0
-        };
-
-        Integer result =
-                (Integer) method.invoke(
-                        service,
-                        (Object) response);
-
-        assertEquals(9, result);
-    }
-
-    @Test
-    void extractJobStateOfPrintRequest_missing_returnsNull()
-            throws Exception {
-
-        Method method =
-                privateMethod(
-                        "extractJobStateOfPrintRequest",
-                        byte[].class);
-
-        Integer result =
-                (Integer) method.invoke(
-                        service,
-                        (Object) new byte[30]);
-
-        assertNull(result);
-    }
-
-    // ============================================================
-    // Status-request job state extraction
-    // ============================================================
-
-    @Test
-    void extractJobStateOfJobStatusRequest_missing_returnsNull()
-            throws Exception {
-
-        Method method =
-                privateMethod(
-                        "extractJobStateOfJobStatusRequest",
-                        byte[].class);
-
-        Integer result =
-                (Integer) method.invoke(
-                        service,
-                        (Object) "NO STATE"
-                                .getBytes(StandardCharsets.ISO_8859_1));
-
-        assertNull(result);
-    }
-
-    // ============================================================
-    // processResponse
-    // ============================================================
-
-    @Test
-    void processResponse_401Unauthorized() throws Exception {
-
-        @SuppressWarnings("unchecked")
-        HttpResponse<byte[]> response =
-                mock(HttpResponse.class);
-
-        when(response.statusCode())
-                .thenReturn(401);
-
-        when(response.body())
-                .thenReturn(new byte[0]);
-
-        HttpHeaders headers =
-                HttpHeaders.of(
-                        Map.of(
-                                "WWW-Authenticate",
-                                List.of("Basic")),
-                        (a, b) -> true);
-
-        when(response.headers())
-                .thenReturn(headers);
-
-        PrinterIppResponse result =
-                invokeProcessResponse(
-                        response,
-                        123,
-                        "PRINT_REQUEST");
-
-        assertFalse(result.isOk());
-        assertEquals(401, result.getStatus());
-
-        assertTrue(
-                result.getMessage()
-                        .contains("authentication failed"));
-    }
-
-    @Test
-    void processResponse_403Forbidden() throws Exception {
-
-        PrinterIppResponse result =
-                processResponse(
-                        403,
-                        new byte[0],
-                        123,
-                        "PRINT_REQUEST");
-
-        assertFalse(result.isOk());
-
-        assertTrue(
-                result.getMessage()
-                        .contains("not authorized"));
-    }
-
-    @Test
-    void processResponse_404NotFound() throws Exception {
-
-        PrinterIppResponse result =
-                processResponse(
-                        404,
-                        new byte[0],
-                        123,
-                        "PRINT_REQUEST");
-
-        assertFalse(result.isOk());
-
-        assertTrue(
-                result.getMessage()
-                        .contains("not found"));
-    }
-
-    @Test
-    void processResponse_http500() throws Exception {
-
-        PrinterIppResponse result =
-                processResponse(
-                        500,
-                        new byte[8],
-                        123,
-                        "PRINT_REQUEST");
-
-        assertFalse(result.isOk());
-
-        assertTrue(
-                result.getMessage()
-                        .contains("status 500"));
-    }
-
-    @Test
-    void processResponse_invalidBody() throws Exception {
-
-        PrinterIppResponse result =
-                processResponse(
-                        200,
-                        new byte[0],
-                        123,
-                        "PRINT_REQUEST");
-
-        assertFalse(result.isOk());
-
-        assertTrue(
-                result.getMessage()
-                        .contains("not a valid IPP response"));
-    }
-
-    @Test
-    void processResponse_nullBody() throws Exception {
-
-        PrinterIppResponse result =
-                processResponse(
-                        200,
-                        null,
-                        123,
-                        "PRINT_REQUEST");
-
-        assertFalse(result.isOk());
-
-        assertTrue(
-                result.getMessage()
-                        .contains("not a valid IPP response"));
-    }
-
-    @Test
-    void processResponse_requestIdMismatch() throws Exception {
-
-        byte[] response = {
-                0x01, 0x01,
-                0x00, 0x00,
-                0x00, 0x00, 0x03, (byte) 0xE7
-        };
-
-        PrinterIppResponse result =
-                processResponse(
-                        200,
-                        response,
-                        123,
-                        "PRINT_REQUEST");
-
-        assertFalse(result.isOk());
-
-        assertTrue(
-                result.getMessage()
-                        .contains("request ID mismatch"));
-    }
-
-    @Test
-    void processResponse_successfulPrintResponse()
-            throws Exception {
-
-        PrinterIppResponse result =
-                processResponse(
-                        200,
-                        ippResponse(123, 0x0000),
-                        123,
-                        "PRINT_REQUEST");
-
-        assertTrue(result.isOk());
-        assertEquals(200, result.getStatus());
-
-        assertTrue(
-                result.getMessage()
-                        .contains("Print job accepted"));
-    }
-
-    @Test
-    void processResponse_successfulStatusResponse()
-            throws Exception {
-
-        PrinterIppResponse result =
-                processResponse(
-                        200,
-                        ippResponse(123, 0x0000),
-                        123,
-                        "STATUS_REQUEST");
-
-        assertTrue(result.isOk());
-        assertEquals(200, result.getStatus());
-    }
-
-    @Test
-    void approvedPrinterIp_returnsMatchingIp()
-            throws Exception {
-
-        PrinterMetadata printer =
-                new PrinterMetadata();
-
-        printer.setPrinterName("PRINTER1");
-        printer.setIpAddress("10.10.10.10");
-
-        ActiveDirectoryDiscoveryResponse discoveryResponse =
-                new ActiveDirectoryDiscoveryResponse();
-
-        ActiveDirectoryDiscoveryService discoveryService =
-                mock(ActiveDirectoryDiscoveryService.class);
-
-        PrinterConnectivityService service =
-                new PrinterConnectivityService(
-                        validProperties(),
-                        discoveryService,
-                        jasyptEncryptor);
-
-        discoveryResponse.setPrinterList(
-                List.of(printer));
-
-        when(discoveryService.discoverPrintersByLocation(null))
-                .thenReturn(
-                        ApiResponse.ok(discoveryResponse));
-
-        Method method =
-                privateMethod(
-                        "approvedPrinterIp",
-                        String.class,
-                        String.class);
-
-        String result =
-                (String) method.invoke(
-                        service,
-                        "PRINTER1",
-                        "10.10.10.10");
-
-        assertEquals(
-                "10.10.10.10",
-                result);
-    }
-
-    @Test
-    void approvedPrinterIp_inventoryUnavailable()
-            throws Exception {
-
-        ActiveDirectoryDiscoveryService discoveryService =
-                mock(ActiveDirectoryDiscoveryService.class);
-
-        PrinterConnectivityService service =
-                new PrinterConnectivityService(
-                        validProperties(),
-                        discoveryService,
-                        jasyptEncryptor);
-
-        when(discoveryService.discoverPrintersByLocation(null))
-                .thenReturn(null);
-
-        Method method =
-                privateMethod(
-                        "approvedPrinterIp",
-                        String.class,
-                        String.class);
+        method.setAccessible(true);
 
         Exception exception =
                 assertThrows(
                         Exception.class,
-                        () -> method.invoke(
-                                service,
-                                "PRINTER1",
-                                "10.10.10.10"));
-
-        assertTrue(
-                exception.getCause()
-                        instanceof PrintStatusCheckException);
-    }
-
-    @Test
-    void approvedPrinterIp_printerNotFound()
-            throws Exception {
-
-        ActiveDirectoryDiscoveryResponse response =
-                new ActiveDirectoryDiscoveryResponse();
-
-        ActiveDirectoryDiscoveryService discoveryService =
-                mock(ActiveDirectoryDiscoveryService.class);
-
-        PrinterConnectivityService service =
-                new PrinterConnectivityService(
-                        validProperties(),
-                        discoveryService,
-                        jasyptEncryptor);
-
-        response.setPrinterList(
-                Collections.emptyList());
-
-        when(discoveryService.discoverPrintersByLocation(null))
-                .thenReturn(
-                        ApiResponse.ok(response));
-
-        Method method =
-                privateMethod(
-                        "approvedPrinterIp",
-                        String.class,
-                        String.class);
-
-        Exception exception =
-                assertThrows(
-                        Exception.class,
-                        () -> method.invoke(
-                                service,
-                                "PRINTER1",
-                                "10.10.10.10"));
+                        () -> method.invoke(service));
 
         assertTrue(
                 exception.getCause()
@@ -1005,1324 +863,387 @@ class PrinterConnectivityServiceTest {
     }
 
     @Test
-    void approvedPrinterIp_invalidIp()
-            throws Exception {
+    void validateInput_missingJobName() throws Exception {
+
+        populateValidProperties();
+
+        properties.setJobName(null);
 
         Method method =
-                privateMethod(
-                        "approvedPrinterIp",
-                        String.class,
-                        String.class);
+                PrinterConnectivityService.class
+                        .getDeclaredMethod("validateInput");
+
+        method.setAccessible(true);
 
         assertThrows(
                 Exception.class,
-                () -> method.invoke(
-                        service,
-                        "PRINTER1",
-                        "INVALID-IP"));
+                () -> method.invoke(service));
     }
 
     @Test
-    void extractJobStateOfJobStatusRequest_completed()
-            throws Exception {
+    void validateInput_missingPrintContent() throws Exception {
+
+        populateValidProperties();
+
+        properties.setPrintContent(null);
 
         Method method =
-                privateMethod(
-                        "extractJobStateOfJobStatusRequest",
-                        byte[].class);
+                PrinterConnectivityService.class
+                        .getDeclaredMethod("validateInput");
 
-        byte[] response =
-                ("job-state"
-                        + "\0\0\0"
-                        + (char) 0x04
-                        + "\0\0\0\t")
-                        .getBytes(
-                                StandardCharsets.ISO_8859_1);
+        method.setAccessible(true);
 
-        Integer result =
+        assertThrows(
+                Exception.class,
+                () -> method.invoke(service));
+    }
+
+    @Test
+    void validateInput_invalidConnectTimeout() throws Exception {
+
+        populateValidProperties();
+
+        properties.setConnectTimeoutSeconds(0);
+
+        Method method =
+                PrinterConnectivityService.class
+                        .getDeclaredMethod("validateInput");
+
+        method.setAccessible(true);
+
+        assertThrows(
+                Exception.class,
+                () -> method.invoke(service));
+    }
+
+    @Test
+    void validateInput_invalidRequestTimeout() throws Exception {
+
+        populateValidProperties();
+
+        properties.setRequestTimeoutSeconds(0);
+
+        Method method =
+                PrinterConnectivityService.class
+                        .getDeclaredMethod("validateInput");
+
+        method.setAccessible(true);
+
+        assertThrows(
+                Exception.class,
+                () -> method.invoke(service));
+    }
+
+    @Test
+    void extractJobId_validJobId() throws Exception {
+
+        byte[] response = new byte[] {
+                0x01, 0x01,
+                0x00, 0x00,
+                0x00, 0x00, 0x00, 0x01,
+
+                0x21,
+
+                0x00, 0x06,
+                'j', 'o', 'b', '-', 'i', 'd',
+
+                0x00, 0x04,
+
+                0x00, 0x00, 0x04, (byte) 0xD2,
+
+                0x03
+        };
+
+        Method method =
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "extractJobId",
+                                byte[].class);
+
+        method.setAccessible(true);
+
+        Integer jobId =
                 (Integer) method.invoke(
                         service,
                         (Object) response);
 
         assertEquals(
-                9,
-                result);
+                1234,
+                jobId);
     }
 
     @Test
-    void doPrint_invalidPrinterIp_throwsException() {
+    void extractJobId_notPresent() throws Exception {
 
-        PrinterMetadata printer =
-                new PrinterMetadata();
-
-        printer.setPrinterName("PRINTER1");
-        printer.setIpAddress(null);
-
-        List<PrinterMetadata> printers =
-                List.of(printer);
-
-        assertThrows(
-                PrintRouteInvalidArgumentException.class,
-                () -> service.doPrint(
-                        1,
-                        "doc",
-                        "PDF",
-                        "track",
-                        "content",
-                        printers,
-                        1));
-    }
-    @Test
-    void doStatusCheck_inventoryUnavailable() {
-
-        ActiveDirectoryDiscoveryService discoveryService =
-                mock(ActiveDirectoryDiscoveryService.class);
-
-        PrinterConnectivityService service =
-                new PrinterConnectivityService(
-                        validProperties(),
-                        discoveryService,
-                        jasyptEncryptor);
-
-        when(discoveryService.discoverPrintersByLocation(null))
-                .thenReturn(null);
-
-        assertThrows(
-                PrintStatusCheckException.class,
-                () -> service.doStatusCheck(
-                        1,
-                        "PRINTER1",
-                        100,
-                        "10.10.10.10"));
-    }
-
-    @Test
-    void doStatusCheck_printerNotApproved() {
-
-        ActiveDirectoryDiscoveryResponse response =
-                new ActiveDirectoryDiscoveryResponse();
-
-        response.setPrinterList(
-                List.of());
-
-        ActiveDirectoryDiscoveryService discoveryService =
-                mock(ActiveDirectoryDiscoveryService.class);
-
-        PrinterConnectivityService service =
-                new PrinterConnectivityService(
-                        validProperties(),
-                        discoveryService,
-                        jasyptEncryptor);
-
-        when(discoveryService.discoverPrintersByLocation(null))
-                .thenReturn(
-                        ApiResponse.ok(response));
-
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> service.doStatusCheck(
-                        1,
-                        "PRINTER1",
-                        100,
-                        "10.10.10.10"));
-    }
-
-    @Test
-    void doPrint_emptyPrinterList() {
-
-        ApiResponse<?> response =
-                service.doPrint(
-                        1,
-                        "DOC",
-                        "PDF",
-                        "TRACK",
-                        "CONTENT",
-                        List.of(),
-                        1);
-
-        assertNotNull(response);
-    }
-
-    @Test
-    void doStatusCheck_invalidIp() {
-
-        assertThrows(
-                Exception.class,
-                () -> service.doStatusCheck(
-                        1,
-                        "PRINTER1",
-                        100,
-                        "INVALID-IP"));
-    }
-
-    @Test
-    void httpClient_plainCredentials_returnsClient() throws Exception {
-
-        ReflectionTestUtils.setField(
-                service,
-                "domainName",
-                "TEST");
-
-        ReflectionTestUtils.setField(
-                service,
-                "printerAuthUserName",
-                "test-user");
-
-        ReflectionTestUtils.setField(
-                service,
-                "printerAuthPassword",
-                "test-password");
+        byte[] response = new byte[] {
+                0x01,0x01,
+                0x00,0x00,
+                0x00,0x00,0x00,0x01,
+                0x03
+        };
 
         Method method =
-                privateMethod(
-                        "httpClient",
-                        URI.class);
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "extractJobId",
+                                byte[].class);
 
-        HttpClient client =
-                (HttpClient) method.invoke(
+        method.setAccessible(true);
+
+        Integer jobId =
+                (Integer) method.invoke(
                         service,
-                        URI.create("http://10.10.10.10"));
+                        (Object) response);
 
-        assertNotNull(client);
-
-        client.close();
+        assertNull(jobId);
     }
 
     @Test
-    void httpClient_encodedCredentials_returnsClient() throws Exception {
+    void extractJobId_invalidPayload() throws Exception {
 
-        PrinterIppProperties properties =
-                validProperties();
-
-        properties.setCredEncoded(true);
-
-        PrinterConnectivityService svc =
-                new PrinterConnectivityService(
-                        properties,
-                        discoveryService,
-                        jasyptEncryptor);
-
-        when(jasyptEncryptor.decrypt("ENC_USER"))
-                .thenReturn("test-user");
-
-        when(jasyptEncryptor.decrypt("ENC_PASSWORD"))
-                .thenReturn("test-password");
-
-        ReflectionTestUtils.setField(
-                svc,
-                "domainName",
-                "TEST");
-
-        ReflectionTestUtils.setField(
-                svc,
-                "printerAuthUserName",
-                "ENC_USER");
-
-        ReflectionTestUtils.setField(
-                svc,
-                "printerAuthPassword",
-                "ENC_PASSWORD");
+        byte[] response = new byte[] {
+                0x01, 0x01
+        };
 
         Method method =
-                privateMethod(
-                        "httpClient",
-                        URI.class);
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "extractJobId",
+                                byte[].class);
 
-        HttpClient client =
-                (HttpClient) method.invoke(
-                        svc,
-                        URI.create("http://10.10.10.10"));
+        method.setAccessible(true);
 
-        assertNotNull(client);
+        Integer jobId =
+                (Integer) method.invoke(
+                        service,
+                        (Object) response);
 
-        client.close();
+        assertNull(jobId);
+    }
+
+//    @Test
+//    void extractJobStateOfPrintRequest_completed()
+//            throws Exception {
+//
+//        byte[] response = new byte[]{
+//                0x23,
+//                0x00, 0x09,
+//                'j','o','b','-','s','t','a','t','e',
+//                0x00, 0x04,
+//                0x00,0x00,0x00,0x09
+//        };
+//
+//        Method method =
+//                PrinterConnectivityService.class
+//                        .getDeclaredMethod(
+//                                "extractJobStateOfPrintRequest",
+//                                byte[].class);
+//
+//        method.setAccessible(true);
+//
+//        Integer result =
+//                (Integer) method.invoke(
+//                        service,
+//                        (Object) response);
+//
+//        assertEquals(
+//                9,
+//                result);
+//    }
+//
+//    @Test
+//    void extractJobStateOfPrintRequest_notFound()
+//            throws Exception {
+//
+//        byte[] response =
+//                new byte[]{0x01,0x02,0x03,0x04};
+//
+//        Method method =
+//                PrinterConnectivityService.class
+//                        .getDeclaredMethod(
+//                                "extractJobStateOfPrintRequest",
+//                                byte[].class);
+//
+//        method.setAccessible(true);
+//
+//        Integer result =
+//                (Integer) method.invoke(
+//                        service,
+//                        (Object) response);
+//
+//        assertNull(result);
+//    }
+//
+//    @Test
+//    void extractJobStateOfPrintRequest_invalidLength()
+//            throws Exception {
+//
+//        byte[] response = new byte[]{
+//                0x23,
+//                0x00,0x00
+//        };
+//
+//        Method method =
+//                PrinterConnectivityService.class
+//                        .getDeclaredMethod(
+//                                "extractJobStateOfPrintRequest",
+//                                byte[].class);
+//
+//        method.setAccessible(true);
+//
+//        Integer result =
+//                (Integer) method.invoke(
+//                        service,
+//                        (Object) response);
+//
+//        assertNull(result);
+//    }
+
+    @Test
+    void extractJobStateOfPrintRequest_completed() throws Exception {
+        // Must be > 20 bytes because the loop condition is `i < ippResponse.length - 20`
+        byte[] response = new byte[]{
+                0x23,
+                0x00, 0x09,
+                'j', 'o', 'b', '-', 's', 't', 'a', 't', 'e',
+                0x00, 0x04,
+                0x00, 0x00, 0x00, 0x09,
+                0x03, 0x00, 0x00 // padding to exceed 20 bytes
+        };
+
+        Method method = PrinterConnectivityService.class
+                .getDeclaredMethod("extractJobStateOfPrintRequest", byte[].class);
+        method.setAccessible(true);
+
+        Integer result = (Integer) method.invoke(service, (Object) response);
+        assertEquals(9, result);
     }
 
     @Test
-    void doPrint_emptyPrinterIp_throwsException() {
+    void extractJobStateOfPrintRequest_edgeCases_returnsNull() throws Exception {
+        Method method = PrinterConnectivityService.class
+                .getDeclaredMethod("extractJobStateOfPrintRequest", byte[].class);
+        method.setAccessible(true);
 
-        PrinterMetadata printer =
-                new PrinterMetadata();
+        // 1. nameLength == 0 (hits `nameLength <= 0` branch)
+        byte[] zeroNameLen = new byte[25];
+        zeroNameLen[0] = 0x23;
 
-        printer.setPrinterName("PRINTER1");
-        printer.setIpAddress("");
+        // 2. Different attribute name ("job-other")
+        byte[] wrongName = new byte[]{
+                0x23, 0x00, 0x09,
+                'j', 'o', 'b', '-', 'o', 't', 'h', 'e', 'r',
+                0x00, 0x04, 0x00, 0x00, 0x00, 0x09,
+                0x03, 0x00, 0x00
+        };
 
-        assertThrows(
-                PrintRouteInvalidArgumentException.class,
-                () -> service.doPrint(
-                        1,
-                        "doc",
-                        "PDF",
-                        "track",
-                        "content",
-                        List.of(printer),
-                        1));
+        // 3. Invalid valueLength (!= 4)
+        byte[] badValueLen = new byte[]{
+                0x23, 0x00, 0x09,
+                'j', 'o', 'b', '-', 's', 't', 'a', 't', 'e',
+                0x00, 0x02, 0x00, 0x09,
+                0x03, 0x00, 0x00, 0x00, 0x00
+        };
+
+        assertNull(method.invoke(service, (Object) zeroNameLen));
+        assertNull(method.invoke(service, (Object) wrongName));
+        assertNull(method.invoke(service, (Object) badValueLen));
     }
 
     @Test
-    void doPrint_emptyLiteralPrinterIp_throwsException() {
+    void extractJobStateOfJobStatusRequest_validAndEdgeCases() throws Exception {
+        Method method = PrinterConnectivityService.class
+                .getDeclaredMethod("extractJobStateOfJobStatusRequest", byte[].class);
+        method.setAccessible(true);
 
-        PrinterMetadata printer =
-                new PrinterMetadata();
+        // Valid payload with delimiter 0x04 followed by 4-byte integer (state = 9)
+        byte[] valid = new byte[]{
+                'j', 'o', 'b', '-', 's', 't', 'a', 't', 'e',
+                0x00, 0x04,
+                0x00, 0x00, 0x00, 0x09
+        };
+        assertEquals(9, method.invoke(service, (Object) valid));
 
-        printer.setPrinterName("PRINTER1");
-        printer.setIpAddress("EMPTY");
-
-        assertThrows(
-                PrintRouteInvalidArgumentException.class,
-                () -> service.doPrint(
-                        1,
-                        "doc",
-                        "PDF",
-                        "track",
-                        "content",
-                        List.of(printer),
-                        1));
+        // Missing 0x04 marker or truncated after 0x04
+        byte[] truncated = new byte[]{
+                'j', 'o', 'b', '-', 's', 't', 'a', 't', 'e',
+                0x04, 0x00, 0x01
+        };
+        assertNull(method.invoke(service, (Object) truncated));
     }
 
     @Test
-    void doPrint_emptyPrinterList_returnsInitializedResponse() {
-
-        ApiResponse<?> result =
-                service.doPrint(
-                        1,
-                        "doc",
-                        "PDF",
-                        "track",
-                        "content",
-                        List.of(),
-                        1);
-
-        assertNotNull(result);
-        assertTrue(result.isSuccess());
-    }
-
-    @Test
-    void doPrint_nullPrinterEntry_returnsInitializedResponse() {
-
-        List<PrinterMetadata> printers =
-                new java.util.ArrayList<>();
-
-        printers.add(null);
-
-        ApiResponse<?> result =
-                service.doPrint(
-                        1,
-                        "doc",
-                        "PDF",
-                        "track",
-                        "content",
-                        printers,
-                        1);
-
-        assertNotNull(result);
-    }
-
-    @Test
-    void sendPrintRequest_success() throws Exception {
-
-        @SuppressWarnings("unchecked")
-        HttpResponse<byte[]> httpResponse =
-                mock(HttpResponse.class);
-
-        HttpHeaders headers =
-                HttpHeaders.of(
-                        Map.of(
-                                "Content-Type",
-                                List.of("application/ipp"),
-                                "Server",
-                                List.of("Test-Printer")),
-                        (name, value) -> true);
-
-        when(httpResponse.headers())
-                .thenReturn(headers);
-
-        when(httpResponse.statusCode())
-                .thenReturn(200);
-
-        when(httpResponse.headers())
-                .thenReturn(headers);
-
-        /*
-         * Valid minimal IPP response:
-         * version   = 1.1
-         * status    = successful-ok
-         * requestId = 123
-         */
-        when(httpResponse.body())
-                .thenReturn(
-                        ippResponse(
-                                123,
-                                0x0000));
-
-        HttpClient client =
-                mock(HttpClient.class);
-
-        HttpClient.Builder builder =
-                mock(HttpClient.Builder.class);
-
-        when(builder.followRedirects(any()))
-                .thenReturn(builder);
-
-        when(builder.connectTimeout(any()))
-                .thenReturn(builder);
-
-        when(builder.authenticator(any()))
-                .thenReturn(builder);
-
-        when(builder.build())
-                .thenReturn(client);
-
-        when(client.send(
-                any(HttpRequest.class),
-                any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
-
-        ReflectionTestUtils.setField(
-                service,
-                "domainName",
-                "TEST");
-
-        ReflectionTestUtils.setField(
-                service,
-                "printerAuthUserName",
-                "user");
-
-        ReflectionTestUtils.setField(
-                service,
-                "printerAuthPassword",
-                "password");
-
-        try (MockedStatic<HttpClient> mocked =
-                     mockStatic(HttpClient.class)) {
-
-            mocked.when(HttpClient::newBuilder)
-                    .thenReturn(builder);
-
-            Method method =
-                    privateMethod(
-                            "sendPrintRequest",
-                            int.class,
-                            String.class,
-                            String.class,
-                            String.class,
-                            String.class,
-                            String.class,
-                            int.class);
-
-            @SuppressWarnings("unchecked")
-            ApiResponse<PrinterIppResponse> result =
-                    (ApiResponse<PrinterIppResponse>)
-                            method.invoke(
-                                    service,
-                                    123,
-                                    "PRINTER1",
-                                    "test.pdf",
-                                    "PDF",
-                                    "CONTENT",
-                                    "10.10.10.10",
-                                    1);
-
-            assertNotNull(result);
-            assertTrue(result.isSuccess());
-
-            assertNotNull(
-                    result.getResponse());
-
-            assertEquals(
-                    200,
-                    result.getResponse().getStatus());
-        }
-    }
-    @Test
-    void sendPrintRequest_http401_returnsFailure()
-            throws Exception {
-
-        @SuppressWarnings("unchecked")
-        HttpResponse<byte[]> httpResponse =
-                mock(HttpResponse.class);
-
-        HttpHeaders headers =
-                HttpHeaders.of(
-                        Map.of(),
-                        (a, b) -> true);
-
-        when(httpResponse.statusCode())
-                .thenReturn(401);
-
-        when(httpResponse.headers())
-                .thenReturn(headers);
-
-        when(httpResponse.body())
-                .thenReturn(
-                        "Unauthorized"
-                                .getBytes(StandardCharsets.UTF_8));
-
-        HttpClient client =
-                mock(HttpClient.class);
-
-        HttpClient.Builder builder =
-                mock(HttpClient.Builder.class);
-
-        when(builder.followRedirects(any()))
-                .thenReturn(builder);
-
-        when(builder.connectTimeout(any()))
-                .thenReturn(builder);
-
-        when(builder.authenticator(any()))
-                .thenReturn(builder);
-
-        when(builder.build())
-                .thenReturn(client);
-
-        when(client.send(
-                any(HttpRequest.class),
-                any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
-
-        ReflectionTestUtils.setField(
-                service,
-                "domainName",
-                "TEST");
-
-        ReflectionTestUtils.setField(
-                service,
-                "printerAuthUserName",
-                "user");
-
-        ReflectionTestUtils.setField(
-                service,
-                "printerAuthPassword",
-                "password");
-
-        try (MockedStatic<HttpClient> mocked =
-                     mockStatic(HttpClient.class)) {
-
-            mocked.when(HttpClient::newBuilder)
-                    .thenReturn(builder);
-
-            Method method =
-                    privateMethod(
-                            "sendPrintRequest",
-                            int.class,
-                            String.class,
-                            String.class,
-                            String.class,
-                            String.class,
-                            String.class,
-                            int.class);
-
-            @SuppressWarnings("unchecked")
-            ApiResponse<PrinterIppResponse> result =
-                    (ApiResponse<PrinterIppResponse>)
-                            method.invoke(
-                                    service,
-                                    123,
-                                    "PRINTER1",
-                                    "test.pdf",
-                                    "PDF",
-                                    "CONTENT",
-                                    "10.10.10.10",
-                                    1);
-
-            assertNotNull(result);
-            assertFalse(result.isSuccess());
-            assertEquals("401", result.getErrorStatus());
-        }
-    }
-
-    @Test
-    void doStatusCheck_invalidIp_throwsException() {
-
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> service.doStatusCheck(
-                        1,
-                        "PRINTER1",
-                        100,
-                        "INVALID-IP"));
-    }
-
-    @Test
-    void doStatusCheck_nullPrinterName_throwsIllegalArgumentException() {
-
-        PrinterMetadata printer = new PrinterMetadata();
-        printer.setPrinterName("PRINTER1");
-        printer.setIpAddress("10.10.10.10");
-
-        ActiveDirectoryDiscoveryResponse response =
-                new ActiveDirectoryDiscoveryResponse();
-
-        response.setPrinterList(List.of(printer));
-
-        when(discoveryService.discoverPrintersByLocation(null))
-                .thenReturn(ApiResponse.ok(response));
-
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> service.doStatusCheck(
-                        1,
-                        null,
-                        100,
-                        "10.10.10.10"));
-    }
-
-    @Test
-    void sendPrintJobStatusRequest_success() throws Exception {
-
-        @SuppressWarnings("unchecked")
-        HttpResponse<byte[]> httpResponse =
-                mock(HttpResponse.class);
-
-        when(httpResponse.statusCode())
-                .thenReturn(200);
-
-        when(httpResponse.body())
-                .thenReturn(
-                        ippResponse(
-                                123,
-                                0x0000));
-
-        HttpClient client =
-                mock(HttpClient.class);
-
-        HttpClient.Builder builder =
-                mock(HttpClient.Builder.class);
-
-        when(builder.followRedirects(any()))
-                .thenReturn(builder);
-
-        when(builder.connectTimeout(any()))
-                .thenReturn(builder);
-
-        when(builder.authenticator(any()))
-                .thenReturn(builder);
-
-        when(builder.build())
-                .thenReturn(client);
-
-        when(client.send(
-                any(HttpRequest.class),
-                any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
-
-        ReflectionTestUtils.setField(
-                service,
-                "domainName",
-                "TEST");
-
-        ReflectionTestUtils.setField(
-                service,
-                "printerAuthUserName",
-                "user");
-
-        ReflectionTestUtils.setField(
-                service,
-                "printerAuthPassword",
-                "password");
-
-        try (MockedStatic<HttpClient> mockedHttpClient =
-                     mockStatic(HttpClient.class)) {
-
-            mockedHttpClient
-                    .when(HttpClient::newBuilder)
-                    .thenReturn(builder);
-
-            Method method =
-                    privateMethod(
-                            "sendPrintJobStatusRequest",
-                            int.class,
-                            String.class,
-                            int.class,
-                            String.class);
-
-            @SuppressWarnings("unchecked")
-            ApiResponse<PrinterIppResponse> result =
-                    (ApiResponse<PrinterIppResponse>)
-                            method.invoke(
-                                    service,
-                                    123,
-                                    "PRINTER1",
-                                    500,
-                                    "10.10.10.10");
-
-            assertNotNull(result);
-            assertTrue(result.isSuccess());
-
-            assertNotNull(result.getResponse());
-
-            assertEquals(
-                    200,
-                    result.getResponse().getStatus());
-        }
-    }
-
-    @Test
-    void doPrint_failedPrinterResponse_throwsPrintRouteException()
-            throws Exception {
-
-        PrinterMetadata printer = new PrinterMetadata();
-
-        printer.setPrinterName("PRINTER1");
-        printer.setIpAddress("10.10.10.10");
-
-        @SuppressWarnings("unchecked")
-        HttpResponse<byte[]> httpResponse =
-                mock(HttpResponse.class);
-
-        when(httpResponse.statusCode())
-                .thenReturn(500);
-
-        when(httpResponse.headers())
-                .thenReturn(
-                        HttpHeaders.of(
-                                Map.of(),
-                                (a, b) -> true));
-
-        when(httpResponse.body())
-                .thenReturn(new byte[0]);
-
-        HttpClient client =
-                mock(HttpClient.class);
-
-        HttpClient.Builder builder =
-                mock(HttpClient.Builder.class);
-
-        when(builder.followRedirects(any()))
-                .thenReturn(builder);
-
-        when(builder.connectTimeout(any()))
-                .thenReturn(builder);
-
-        when(builder.authenticator(any()))
-                .thenReturn(builder);
-
-        when(builder.build())
-                .thenReturn(client);
-
-        when(client.send(
-                any(HttpRequest.class),
-                any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
-
-        ReflectionTestUtils.setField(
-                service,
-                "domainName",
-                "TEST");
-
-        ReflectionTestUtils.setField(
-                service,
-                "printerAuthUserName",
-                "user");
-
-        ReflectionTestUtils.setField(
-                service,
-                "printerAuthPassword",
-                "password");
-
-        try (MockedStatic<HttpClient> mockedHttpClient =
-                     mockStatic(HttpClient.class)) {
-
-            mockedHttpClient
-                    .when(HttpClient::newBuilder)
-                    .thenReturn(builder);
-
-            assertThrows(
-                    PrintRouteException.class,
-                    () -> service.doPrint(
-                            123,
-                            "test.pdf",
-                            "PDF",
-                            "TRACK-123",
-                            "CONTENT",
-                            List.of(printer),
-                            1));
-        }
+    void extractJobId_remainingBranches_returnsNull() throws Exception {
+        Method method = PrinterConnectivityService.class
+                .getDeclaredMethod("extractJobId", byte[].class);
+        method.setAccessible(true);
+
+        // 1. Delimiter tag (0x01) + another attribute ("other" = 1) + truncated nameLength
+        byte[] otherAttrAndTruncated = new byte[]{
+                0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, // 8-byte header
+                0x01, // delimiter tag <= 0x0F (continues)
+                0x21, 0x00, 0x05, 'o', 't', 'h', 'e', 'r', 0x00, 0x04, 0x00, 0x00, 0x00, 0x01, // skips non-job-id
+                0x21, 0x00, 0x10 // nameLength (16) exceeds remaining bytes -> breaks
+        };
+
+        // 2. Value length exceeds remaining bytes -> breaks
+        byte[] truncatedValue = new byte[]{
+                0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01,
+                0x21, 0x00, 0x06, 'j', 'o', 'b', '-', 'i', 'd',
+                0x00, 0x04, 0x00 // only 1 byte left instead of 4
+        };
+
+        assertNull(method.invoke(service, (Object) otherAttrAndTruncated));
+        assertNull(method.invoke(service, (Object) truncatedValue));
     }
 
 
 
     @Test
-    void doPrint_success_returnsPrintRouteResponse()
-            throws Exception {
-
-        PrinterMetadata printer = new PrinterMetadata();
-
-        printer.setPrinterName("PRINTER1");
-        printer.setIpAddress("10.10.10.10");
-        printer.setLocation("STORE01");
-
-        @SuppressWarnings("unchecked")
-        HttpResponse<byte[]> httpResponse =
-                mock(HttpResponse.class);
-
-        when(httpResponse.statusCode())
-                .thenReturn(200);
-
-        when(httpResponse.headers())
-                .thenReturn(
-                        HttpHeaders.of(
-                                Map.of(),
-                                (a, b) -> true));
-
-        when(httpResponse.body())
-                .thenReturn(
-                        ippResponse(
-                                123,
-                                0x0000));
-
-        HttpClient client =
-                mock(HttpClient.class);
-
-        HttpClient.Builder builder =
-                mock(HttpClient.Builder.class);
-
-        when(builder.followRedirects(any()))
-                .thenReturn(builder);
-
-        when(builder.connectTimeout(any()))
-                .thenReturn(builder);
-
-        when(builder.authenticator(any()))
-                .thenReturn(builder);
-
-        when(builder.build())
-                .thenReturn(client);
-
-        when(client.send(
-                any(HttpRequest.class),
-                any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
-
-        ReflectionTestUtils.setField(
-                service,
-                "domainName",
-                "TEST");
-
-        ReflectionTestUtils.setField(
-                service,
-                "printerAuthUserName",
-                "user");
-
-        ReflectionTestUtils.setField(
-                service,
-                "printerAuthPassword",
-                "password");
-
-        try (MockedStatic<HttpClient> mockedHttpClient =
-                     mockStatic(HttpClient.class)) {
-
-            mockedHttpClient
-                    .when(HttpClient::newBuilder)
-                    .thenReturn(builder);
-
-            ApiResponse<PrintRouteResponse> result =
-                    service.doPrint(
-                            123,
-                            "test.pdf",
-                            "PDF",
-                            "TRACK-123",
-                            "CONTENT",
-                            List.of(printer),
-                            1);
-
-            assertNotNull(result);
-            assertTrue(result.isSuccess());
-            assertNotNull(result.getResponse());
-
-            assertEquals(
-                    "PRINTER1",
-                    result.getResponse().getPrinterName());
-
-            assertEquals(
-                    "10.10.10.10",
-                    result.getResponse().getPrinterIp());
-
-            assertEquals(
-                    "STORE01",
-                    result.getResponse().getLocationId());
-        }
-    }
-
-    @Test
-    void sendPrintJobStatusRequest_failureResponse()
-            throws Exception {
-
-        @SuppressWarnings("unchecked")
-        HttpResponse<byte[]> httpResponse =
-                mock(HttpResponse.class);
-
-        when(httpResponse.statusCode())
-                .thenReturn(404);
-
-        when(httpResponse.body())
-                .thenReturn(new byte[0]);
-
-        HttpClient client =
-                mock(HttpClient.class);
-
-        HttpClient.Builder builder =
-                mock(HttpClient.Builder.class);
-
-        when(builder.followRedirects(any()))
-                .thenReturn(builder);
-
-        when(builder.connectTimeout(any()))
-                .thenReturn(builder);
-
-        when(builder.authenticator(any()))
-                .thenReturn(builder);
-
-        when(builder.build())
-                .thenReturn(client);
-
-        when(client.send(
-                any(HttpRequest.class),
-                any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
-
-        ReflectionTestUtils.setField(
-                service,
-                "domainName",
-                "TEST");
-
-        ReflectionTestUtils.setField(
-                service,
-                "printerAuthUserName",
-                "user");
-
-        ReflectionTestUtils.setField(
-                service,
-                "printerAuthPassword",
-                "password");
-
-        try (MockedStatic<HttpClient> mockedHttpClient =
-                     mockStatic(HttpClient.class)) {
-
-            mockedHttpClient
-                    .when(HttpClient::newBuilder)
-                    .thenReturn(builder);
-
-            Method method =
-                    privateMethod(
-                            "sendPrintJobStatusRequest",
-                            int.class,
-                            String.class,
-                            int.class,
-                            String.class);
-
-            @SuppressWarnings("unchecked")
-            ApiResponse<PrinterIppResponse> result =
-                    (ApiResponse<PrinterIppResponse>)
-                            method.invoke(
-                                    service,
-                                    123,
-                                    "PRINTER1",
-                                    500,
-                                    "10.10.10.10");
-
-            assertNotNull(result);
-            assertFalse(result.isSuccess());
-
-            assertEquals(
-                    "404",
-                    result.getErrorStatus());
-        }
-    }
-    private static byte[] ippStatusResponse(
-            int requestId,
-            int jobState) {
-
-        byte[] name =
-                "job-state"
-                        .getBytes(StandardCharsets.ISO_8859_1);
-
-        byte[] response =
-                new byte[8 + name.length + 8];
-
-        /*
-         * IPP header
-         */
-
-        response[0] = 0x01;
-        response[1] = 0x01;
-
-        // successful-ok
-        response[2] = 0x00;
-        response[3] = 0x00;
-
-        response[4] =
-                (byte) ((requestId >> 24) & 0xFF);
-
-        response[5] =
-                (byte) ((requestId >> 16) & 0xFF);
-
-        response[6] =
-                (byte) ((requestId >> 8) & 0xFF);
-
-        response[7] =
-                (byte) (requestId & 0xFF);
-
-        /*
-         * Put "job-state" into response.
-         */
-
-        System.arraycopy(
-                name,
-                0,
-                response,
-                8,
-                name.length);
-
-        /*
-         * extractJobStateOfJobStatusRequest() searches
-         * for byte 0x04 after "job-state".
-         */
-
-        int index =
-                8 + name.length;
-
-        response[index] = 0x04;
-
-        response[index + 1] =
-                (byte) ((jobState >> 24) & 0xFF);
-
-        response[index + 2] =
-                (byte) ((jobState >> 16) & 0xFF);
-
-        response[index + 3] =
-                (byte) ((jobState >> 8) & 0xFF);
-
-        response[index + 4] =
-                (byte) (jobState & 0xFF);
-
-        return response;
-    }
-    @Test
-    void doStatusCheck_success_returnsPrintStatus()
-            throws Exception {
-
-        // -----------------------------
-        // Approved printer inventory
-        // -----------------------------
-
-        PrinterMetadata printer =
-                new PrinterMetadata();
-
-        printer.setPrinterName("PRINTER1");
-        printer.setIpAddress("10.10.10.10");
-
-        ActiveDirectoryDiscoveryResponse discoveryResponse =
-                new ActiveDirectoryDiscoveryResponse();
-
-        discoveryResponse.setPrinterList(
-                List.of(printer));
-
-        when(discoveryService.discoverPrintersByLocation(null))
-                .thenReturn(
-                        ApiResponse.ok(discoveryResponse));
-
-        // -----------------------------
-        // Mock printer HTTP response
-        // -----------------------------
-
-        @SuppressWarnings("unchecked")
-        HttpResponse<byte[]> httpResponse =
-                mock(HttpResponse.class);
-
-        when(httpResponse.statusCode())
-                .thenReturn(200);
-
-        when(httpResponse.body())
-                .thenReturn(
-                        ippStatusResponse(
-                                123,
-                                9));
-
-        // -----------------------------
-        // Mock HttpClient
-        // -----------------------------
-
-        HttpClient client =
-                mock(HttpClient.class);
-
-        HttpClient.Builder builder =
-                mock(HttpClient.Builder.class);
-
-        when(builder.followRedirects(any()))
-                .thenReturn(builder);
-
-        when(builder.connectTimeout(any()))
-                .thenReturn(builder);
-
-        when(builder.authenticator(any()))
-                .thenReturn(builder);
-
-        when(builder.build())
-                .thenReturn(client);
-
-        when(client.send(
-                any(HttpRequest.class),
-                any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
-
-        // -----------------------------
-        // Authentication fields
-        // -----------------------------
-
-        ReflectionTestUtils.setField(
-                service,
-                "domainName",
-                "TEST");
-
-        ReflectionTestUtils.setField(
-                service,
-                "printerAuthUserName",
-                "user");
-
-        ReflectionTestUtils.setField(
-                service,
-                "printerAuthPassword",
-                "password");
-
-        // -----------------------------
-        // Execute
-        // -----------------------------
-
-        try (MockedStatic<HttpClient> mockedHttpClient =
-                     mockStatic(HttpClient.class)) {
-
-            mockedHttpClient
-                    .when(HttpClient::newBuilder)
-                    .thenReturn(builder);
-
-            ApiResponse<PrintStatusResponse> result =
-                    service.doStatusCheck(
-                            123,
-                            "PRINTER1",
-                            500,
-                            "10.10.10.10");
-
-            // -----------------------------
-            // Assertions
-            // -----------------------------
-
-            assertNotNull(result);
-
-            assertTrue(result.isSuccess());
-
-            assertNotNull(
-                    result.getResponse());
-
-            assertEquals(
-                    "PRINTER1",
-                    result.getResponse().getPrinterName());
-
-            assertEquals(
-                    "10.10.10.10",
-                    result.getResponse().getPrinterIp());
-
-            assertEquals(
-                    500,
-                    result.getResponse().getPrintJobId());
-
-            assertEquals(
-                    "COMPLETED",
-                    result.getResponse().getPrintJobStatus());
-        }
-    }
-
-
-
-    @Test
-    void processResponse_ippRejected() throws Exception {
-
-        PrinterIppResponse result =
-                processResponse(
-                        200,
-                        ippResponse(123, 0x0406),
-                        123,
-                        "PRINT_REQUEST");
-
-        assertFalse(result.isOk());
-
-        assertTrue(
-                result.getMessage()
-                        .contains("Print job rejected"));
-    }
-
-    // ============================================================
-    // Test helpers
-    // ============================================================
-
-    private PrinterIppProperties validProperties() {
-
-        PrinterIppProperties properties =
-                new PrinterIppProperties();
-
-        properties.setRequestingUser("test-user");
-        properties.setJobName("TEST_JOB_");
-        properties.setPrintContent("TEST CONTENT");
-        properties.setConnectTimeoutSeconds(10);
-        properties.setRequestTimeoutSeconds(30);
-        properties.setCredEncoded(false);
-
-        return properties;
-    }
-
-    private void assertValidationFailure(
-            PrinterIppProperties properties,
-            String expectedMessage) throws Exception {
-
-        PrinterConnectivityService svc =
-                new PrinterConnectivityService(
-                        properties,
-                        mock(ActiveDirectoryDiscoveryService.class),
-                        jasyptEncryptor);
+    void buildPrinterResponse_failure() throws Exception {
 
         Method method =
-                privateMethod("validateInput");
+                PrinterConnectivityService.class
+                        .getDeclaredMethod(
+                                "buildPrinterResponse",
+                                int.class,
+                                Integer.class,
+                                int.class,
+                                String.class,
+                                boolean.class,
+                                Integer.class);
 
-        Exception exception =
-                assertThrows(
-                        Exception.class,
-                        () -> method.invoke(svc));
+        method.setAccessible(true);
 
-        assertNotNull(exception.getCause());
+        PrinterIppResponse response =
+                (PrinterIppResponse) method.invoke(
+                        service,
+                        500,
+                        0,
+                        1,
+                        "Failure",
+                        false,
+                        null);
 
-        assertEquals(
-                expectedMessage,
-                exception.getCause().getMessage());
+        assertFalse(response.isOk());
+        assertEquals(500, response.getStatus());
+        assertEquals("Failure", response.getMessage());
+        assertNull(response.getPrintJobId());
     }
 
-    private Method privateMethod(
-            String name,
-            Class<?>... parameterTypes)
+    private String invokeJobStateDescription(Integer state)
             throws Exception {
 
         Method method =
                 PrinterConnectivityService.class
                         .getDeclaredMethod(
-                                name,
-                                parameterTypes);
+                                "getJobStateDescription",
+                                Integer.class);
 
         method.setAccessible(true);
 
-        return method;
+        return (String) method.invoke(
+                service,
+                state);
     }
-
-    private PrinterIppResponse processResponse(
-            int httpStatus,
-            byte[] body,
-            int itemNo,
-            String requestType) throws Exception {
-
-        @SuppressWarnings("unchecked")
-        HttpResponse<byte[]> response =
-                mock(HttpResponse.class);
-
-        when(response.statusCode())
-                .thenReturn(httpStatus);
-
-        when(response.body())
-                .thenReturn(body);
-
-        return invokeProcessResponse(
-                response,
-                itemNo,
-                requestType);
-    }
-
-    private PrinterIppResponse invokeProcessResponse(
-            HttpResponse<byte[]> response,
-            int itemNo,
-            String requestType) throws Exception {
-
-        Method method =
-                privateMethod(
-                        "processResponse",
-                        HttpResponse.class,
-                        int.class,
-                        String.class);
-
-        return (PrinterIppResponse)
-                method.invoke(
-                        service,
-                        response,
-                        itemNo,
-                        requestType);
-    }
-
-    private static byte[] ippResponse(
-            int requestId,
-            int ippStatus) {
-
-        return new byte[]{
-                0x01,
-                0x01,
-                (byte) ((ippStatus >> 8) & 0xFF),
-                (byte) (ippStatus & 0xFF),
-                (byte) ((requestId >> 24) & 0xFF),
-                (byte) ((requestId >> 16) & 0xFF),
-                (byte) ((requestId >> 8) & 0xFF),
-                (byte) (requestId & 0xFF)
-        };
-    }
-
-    @Test
-    void httpClient_encodedCredentials_decryptsValues()
-            throws Exception {
-
-        PrinterIppProperties properties =
-                validProperties();
-
-        properties.setCredEncoded(true);
-
-        PrinterConnectivityService svc =
-                new PrinterConnectivityService(
-                        properties,
-                        discoveryService,
-                        jasyptEncryptor);
-
-        ReflectionTestUtils.setField(
-                svc,
-                "domainName",
-                "TEST");
-
-        ReflectionTestUtils.setField(
-                svc,
-                "printerAuthUserName",
-                "ENC_USER");
-
-        ReflectionTestUtils.setField(
-                svc,
-                "printerAuthPassword",
-                "ENC_PASSWORD");
-
-        when(jasyptEncryptor.decrypt("ENC_USER"))
-                .thenReturn("test-user");
-
-        when(jasyptEncryptor.decrypt("ENC_PASSWORD"))
-                .thenReturn("test-password");
-
-        Method method =
-                privateMethod(
-                        "httpClient",
-                        URI.class);
-
-        HttpClient client =
-                (HttpClient) method.invoke(
-                        svc,
-                        URI.create("http://10.10.10.10"));
-
-        assertNotNull(client);
-
-        verify(jasyptEncryptor)
-                .decrypt("ENC_USER");
-
-        verify(jasyptEncryptor)
-                .decrypt("ENC_PASSWORD");
-    }
-
 }

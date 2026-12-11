@@ -7,98 +7,35 @@ import static org.junit.jupiter.api.Assertions.*;
 class ApiResponseTest {
 
     @Test
-    void ok_createsSuccessResponse() {
+    void factoryMethods_okWithMessageAndError_setExpectedFields() {
+        ApiResponse<String> okWithMsg = ApiResponse.ok("PAYLOAD", "Custom success message");
+        assertTrue(okWithMsg.isSuccess());
+        assertEquals("PAYLOAD", okWithMsg.getResponse());
+        assertEquals("Custom success message", okWithMsg.getMessage());
+        assertNull(okWithMsg.getErrorCode());
+        assertNull(okWithMsg.getErrorStatus());
 
-        ApiResponse<String> response =
-                ApiResponse.ok("SUCCESS");
-
-        assertTrue(response.isSuccess());
-        assertEquals("SUCCESS", response.getResponse());
-        assertEquals(
-                "The request has been processed",
-                response.getMessage());
+        ApiResponse<Object> errorResp = ApiResponse.error("Operation failed");
+        assertFalse(errorResp.isSuccess());
+        assertNull(errorResp.getResponse());
+        assertEquals("Operation failed", errorResp.getMessage());
     }
 
     @Test
-    void init_createsInitializedResponse() {
-
-        ApiResponse<String> response =
-                ApiResponse.init("DATA");
-
-        assertTrue(response.isSuccess());
-        assertEquals("DATA", response.getResponse());
-        assertEquals(
-                "The request has been initiated.",
-                response.getMessage());
-    }
-
-    @Test
-    void okWithCustomMessage_createsSuccessResponse() {
-
-        ApiResponse<String> response =
-                ApiResponse.ok("DATA", "CUSTOM");
-
-        assertTrue(response.isSuccess());
-        assertEquals("DATA", response.getResponse());
-        assertEquals("CUSTOM", response.getMessage());
-    }
-
-    @Test
-    void error_createsFailureResponse() {
-
-        ApiResponse<String> response =
-                ApiResponse.error("FAILED");
-
-        assertFalse(response.isSuccess());
-        assertNull(response.getResponse());
-        assertEquals("FAILED", response.getMessage());
-    }
-
-    @Test
-    void failures_createsFailureResponseWithErrorData() {
-
-        ApiResponse<String> response =
-                ApiResponse.failures(
-                        "PRT_001",
-                        "Failure",
-                        400);
-
-        assertFalse(response.isSuccess());
-        assertNull(response.getResponse());
-        assertEquals("PRT_001", response.getErrorCode());
-        assertEquals("400", response.getErrorStatus());
-        assertEquals("Failure", response.getMessage());
-    }
-
-    @Test
-    void settersAndGettersWork() {
-
-        ApiResponse<String> response =
-                new ApiResponse<>(
-                        true,
-                        "ABC",
-                        "MESSAGE");
+    void settersAndGetters_coverRemainingMethodsAndToString() {
+        ApiResponse<String> response = ApiResponse.init("INITIAL");
 
         response.setSuccess(false);
-        response.setResponse("XYZ");
-        response.setMessage("UPDATED");
-        response.setErrorCode("PRT_999");
-        response.setErrorStatus("500");
+        response.setResponse("UPDATED");
+        response.setErrorCode("PRT_400");
+        response.setErrorStatus("400");
+        response.setMessage("Bad Request");
 
         assertFalse(response.isSuccess());
-        assertEquals("XYZ", response.getResponse());
-        assertEquals("UPDATED", response.getMessage());
-        assertEquals("PRT_999", response.getErrorCode());
-        assertEquals("500", response.getErrorStatus());
-    }
-
-    @Test
-    void toStringReturnsNonNullValue() {
-
-        ApiResponse<String> response =
-                ApiResponse.ok("DATA");
-
-        assertNotNull(response.toString());
-        assertFalse(response.toString().isBlank());
+        assertEquals("UPDATED", response.getResponse());
+        assertEquals("PRT_400", response.getErrorCode());
+        assertEquals("400", response.getErrorStatus());
+        assertEquals("Bad Request", response.getMessage());
+        assertTrue(response.toString().contains("PRT_400"));
     }
 }

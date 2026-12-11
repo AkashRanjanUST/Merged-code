@@ -2,42 +2,39 @@ package com.costco.replatform.foundation.printrouter.model;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class PrinterMetadataTest {
 
     @Test
-    void gettersAndSettersWork() {
+    void gettersSettersAndToString_coverAllFields() {
+        PrinterMetadata metadata = new PrinterMetadata();
 
-        PrinterMetadata metadata =
-                new PrinterMetadata();
+        metadata.setPrinterName("Zebra-01");
+        metadata.setShareName("ZEBRA_SHARE");
+        metadata.setServer("PRINTSRV01");
+        metadata.setLocation("01680/LA/WHS/MGROFC");
+        metadata.setModel("ZDesigner ZT411");
+        metadata.setPortName("IP_10.20.30.40");
+        metadata.setIpAddress("10.20.30.40");
 
-        metadata.setPrinterName("Laser1");
-        metadata.setShareName("LASER1");
-        metadata.setServer("SERVER1");
-        metadata.setLocation("01680");
-        metadata.setModel("HP LaserJet");
-        metadata.setPortName("IP_10.1.1.1");
-        metadata.setIpAddress("10.1.1.1");
+        assertEquals("Zebra-01", metadata.getPrinterName());
+        assertEquals("ZEBRA_SHARE", metadata.getShareName());
+        assertEquals("PRINTSRV01", metadata.getServer());
+        assertEquals("01680/LA/WHS/MGROFC", metadata.getLocation());
+        assertEquals("ZDesigner ZT411", metadata.getModel());
+        assertEquals("IP_10.20.30.40", metadata.getPortName());
+        assertEquals("10.20.30.40", metadata.getIpAddress());
 
-        assertEquals("Laser1", metadata.getPrinterName());
-        assertEquals("LASER1", metadata.getShareName());
-        assertEquals("SERVER1", metadata.getServer());
-        assertEquals("01680", metadata.getLocation());
-        assertEquals("HP LaserJet", metadata.getModel());
-        assertEquals("IP_10.1.1.1", metadata.getPortName());
-        assertEquals("10.1.1.1", metadata.getIpAddress());
-    }
-
-    @Test
-    void toStringReturnsValue() {
-
-        PrinterMetadata metadata =
-                new PrinterMetadata();
-
-        metadata.setPrinterName("Laser1");
-
-        assertNotNull(metadata.toString());
-        assertFalse(metadata.toString().isBlank());
+        String expectedToString = "PrinterMetadata{" +
+                "portName='IP_10.20.30.40'" +
+                "ipAddress='10.20.30.40'" +
+                "printerName='Zebra-01'" +
+                ", shareName='ZEBRA_SHARE'" +
+                ", server='PRINTSRV01'" +
+                ", location='01680/LA/WHS/MGROFC'" +
+                ", model='ZDesigner ZT411'" +
+                '}';
+        assertEquals(expectedToString, metadata.toString());
     }
 }

@@ -77,7 +77,7 @@ public final class PrinterEndpointPolicy {
         } catch (java.net.UnknownHostException ex) {
             throw new IllegalArgumentException("Invalid printer IPv4 address", ex);
         }
-        return URI.create("http://" + ipAddress);
+        return URI.create("https://" + ipAddress +"/ipp/print");
     }
 
     public static Authenticator authenticator(URI destination, String username, String password) {

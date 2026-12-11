@@ -1,13 +1,8 @@
 {
-  "openapi": "3.0.3",
+  "openapi": "3.1.0",
   "info": {
     "title": "OpenAPI definition",
-    "version": "v0",
-    "description": "API for routing print requests to printers and retrieving print job status.",
-    "contact": {
-      "name": "GBAPS RefApp Support API Team",
-      "email": "itgbaps@costco.com"
-    }
+    "version": "v0"
   },
   "servers": [
     {
@@ -28,7 +23,6 @@
           "OpenShift Print APIs"
         ],
         "summary": "Get Job Status from Printer.",
-        "description": "Retrieve the current status of a print job using its job identifier and printer details.",
         "operationId": "getPrintStatus",
         "requestBody": {
           "content": {
@@ -160,7 +154,6 @@
           "OpenShift Print APIs"
         ],
         "summary": "Route Print Request to Printer.",
-        "description": "Discover printers for the requested location and submit the supplied document and print metadata for printing.",
         "operationId": "routePrint",
         "requestBody": {
           "content": {
@@ -293,30 +286,32 @@
         "type": "object",
         "properties": {
           "request": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PrintStatusRequest"
-              },
-              {
-                "type": "object",
-                "nullable": true,
-                "enum": [
-                  null
-                ]
-              }
-            ]
+			"anyOf": [
+			  {
+			    "$ref": "#/components/schemas/PrintStatusRequest"
+			  },
+			  {
+			    "type": "null"
+			  }
+			]
           },
           "requestId": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           },
           "source": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           },
           "timestamp": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           }
         }
       },
@@ -324,22 +319,30 @@
         "type": "object",
         "properties": {
           "itemNo": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
+			"type": [
+			  "integer",
+			  "null"
+			],
+            "format": "int32"
           },
           "printerName": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           },
           "printJobId": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
+			"type": [
+			  "integer",
+			  "null"
+			],
+            "format": "int32"
           },
           "printerIp": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           }
         }
       },
@@ -347,41 +350,45 @@
         "type": "object",
         "properties": {
           "success": {
-            "type": "boolean",
+			"type": [
+			  "boolean",
+			  "null"
+			],
             "default": false,
-            "description": "Indicates whether the request was processed successfully",
-            "nullable": true
+            "description": "Indicates whether the request was processed successfully"
           },
           "errorStatus": {
-            "type": "string",
-            "description": "Error status if the request fails",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			],
+            "description": "Error status if the request fails"
           },
           "errorCode": {
-            "type": "string",
-            "description": "Application-specific error code",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			],
+            "description": "Application-specific error code"
           },
           "response": {
             "description": "Response payload. Null when the request fails or no data is available",
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PrintStatusResponse"
-              },
-              {
-                "type": "object",
-                "nullable": true,
-                "enum": [
-                  null
-                ]
-              }
-            ]
+			"anyOf": [
+			  {
+			    "$ref": "#/components/schemas/PrintStatusResponse"
+			  },
+			  {
+			    "type": "null"
+			  }
+			]
           },
           "message": {
-            "type": "string",
+			"type": [
+			  "string",
+			  "null"
+			],
             "default": "Request not processed",
-            "description": "Response message describing the outcome of the request",
-            "nullable": true
+            "description": "Response message describing the outcome of the request"
           }
         }
       },
@@ -389,21 +396,29 @@
         "type": "object",
         "properties": {
           "printerName": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           },
           "printerIp": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           },
           "printJobId": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
+			"type": [
+			  "integer",
+			  "null"
+			],
+            "format": "int32"
           },
           "printJobStatus": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           }
         }
       },
@@ -411,30 +426,32 @@
         "type": "object",
         "properties": {
           "request": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PrintRouteRequest"
-              },
-              {
-                "type": "object",
-                "nullable": true,
-                "enum": [
-                  null
-                ]
-              }
-            ]
+			"anyOf": [
+			  {
+			    "$ref": "#/components/schemas/PrintRouteRequest"
+			  },
+			  {
+			    "type": "null"
+			  }
+			]
           },
           "requestId": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           },
           "source": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           },
           "timestamp": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           }
         }
       },
@@ -442,20 +459,28 @@
         "type": "object",
         "properties": {
           "trackingId": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           },
           "requestTime": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           },
           "requestedUser": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           },
           "documentName": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           },
           "documentType": {
             "type": "string",
@@ -465,7 +490,10 @@
             ]
           },
           "printType": {
-            "type": "string",
+			"type": [
+			  "string",
+			  "null"
+			],
             "enum": [
               "TABLE",
               "RTLABEL",
@@ -474,42 +502,55 @@
               "SHIPPING_DOC",
               "BILL_OF_LANDING",
               "HANDLING_INSTRUCTION"
-            ],
-            "nullable": true
+            ]
           },
           "printPreview": {
-            "type": "boolean",
-            "nullable": true
+			"type": [
+			  "boolean",
+			  "null"
+			]
           },
           "printerType": {
-            "type": "string",
+			"type": [
+			  "string",
+			  "null"
+			],
             "enum": [
               "ZEBRA",
               "LASER"
-            ],
-            "nullable": true
+            ]
           },
           "copies": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
+			"type": [
+			  "integer",
+			  "null"
+			],
+            "format": "int32"
           },
           "itemNo": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
+			"type": [
+			  "integer",
+			  "null"
+			],
+            "format": "int32"
           },
           "locationId": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           },
           "warehouseId": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           },
           "filecontent": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           }
         }
       },
@@ -517,18 +558,14 @@
         "type": "object",
         "properties": {
           "printMetadata": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PrintMetadata"
-              },
-              {
-                "type": "object",
-                "nullable": true,
-                "enum": [
-                  null
-                ]
-              }
-            ]
+			"anyOf": [
+			  {
+			    "$ref": "#/components/schemas/PrintMetadata"
+			  },
+			  {
+			    "type": "null"
+			  }
+			]
           }
         }
       },
@@ -536,41 +573,45 @@
         "type": "object",
         "properties": {
           "success": {
-            "type": "boolean",
+			"type": [
+			  "boolean",
+			  "null"
+			],
             "default": false,
-            "description": "Indicates whether the request was processed successfully",
-            "nullable": true
+            "description": "Indicates whether the request was processed successfully"
           },
           "errorStatus": {
-            "type": "string",
-            "description": "Error status if the request fails",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			],
+            "description": "Error status if the request fails"
           },
           "errorCode": {
-            "type": "string",
-            "description": "Application-specific error code",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			],
+            "description": "Application-specific error code"
           },
           "response": {
-            "description": "Response payload. Null when the request fails or no data is available",
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PrintRouteResponse"
-              },
-              {
-                "type": "object",
-                "nullable": true,
-                "enum": [
-                  null
-                ]
-              }
-            ]
+             "description": "Response payload. Null when the request fails or no data is available",
+			 "anyOf": [
+			   {
+			     "$ref": "#/components/schemas/PrintRouteResponse"
+			   },
+			   {
+			     "type": "null"
+			   }
+			 ]
           },
           "message": {
-            "type": "string",
+			"type": [
+			  "string",
+			  "null"
+			],
             "default": "Request not processed",
-            "description": "Response message describing the outcome of the request",
-            "nullable": true
+            "description": "Response message describing the outcome of the request"
           }
         }
       },
@@ -578,25 +619,35 @@
         "type": "object",
         "properties": {
           "locationId": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           },
           "printerName": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           },
           "printJobId": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
+			"type": [
+			  "integer",
+			  "null"
+			],
+            "format": "int32"
           },
           "printStatus": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           },
           "printerIp": {
-            "type": "string",
-            "nullable": true
+			"type": [
+			  "string",
+			  "null"
+			]
           }
         }
       }

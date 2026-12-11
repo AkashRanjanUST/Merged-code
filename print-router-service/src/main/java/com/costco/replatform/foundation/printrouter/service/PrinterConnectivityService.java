@@ -81,14 +81,17 @@ public class PrinterConnectivityService {
 	}
 
 	private HttpClient httpClient(URI destination) {
+		String domain_name = properties.isCredEncoded()
+				? encryptor.decrypt(domainName) : domainName;
 		String username = properties.isCredEncoded()
 				? encryptor.decrypt(printerAuthUserName) : printerAuthUserName;
-		username=domainName+"\\"+username;
+		String logging_userName=username;		
+		username=domain_name+"\\"+username;
 		String password = properties.isCredEncoded()
 				? encryptor.decrypt(printerAuthPassword) : printerAuthPassword;
 		
 		log.info("PRINTER_AUTH::isEncdoed::"+properties.isCredEncoded());
-		log.info("PRINTER_AUTH::username::"+mask(username));
+		log.info("PRINTER_AUTH::username::"+domain_name+"\\"+mask(logging_userName));
 		return HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER)
 				.connectTimeout(Duration.ofSeconds(properties.getConnectTimeoutSeconds()))
 				.authenticator(PrinterEndpointPolicy.authenticator(destination, username, password)).build();
@@ -158,7 +161,7 @@ public class PrinterConnectivityService {
 						return routeApiResponse;
 
 					} else {						
-						throw new PrintRouteResponseInvalidException("IPP Send Request failed");
+						throw new PrintRouteResponseInvalidException("IPP Send Request failed::Message from Printer::"+(printResponse!=null ?printResponse.getMessage():null));
 					}
 				}
 			}
@@ -271,16 +274,24 @@ public class PrinterConnectivityService {
 	private ApiResponse<PrinterIppResponse> sendPrintRequest(int itemNo, String printerName, String printerJobName,
 			String docType, String printContent, String printerIp, int copies) throws Exception {		
 
-		byte[] ippRequest = buildIppPrintRequest(itemNo, printerName, printerJobName, docType, printContent, printerIp,
-				copies);
-
-		HttpRequest httpRequest = buildHttpRequest(ippRequest, printerIp);
-
-		log.info("Sending IPP request...");
+		log.info("Building IPP request...");	
 		log.info("Request Id      : {}", itemNo);
 		log.info("Printer Name    : {}", sanitize(printerName));
 		log.info("Print Job Name  : {}", sanitize(printerJobName));
-		//log.info("Queue URL       : {}", sanitize(properties.getQueueUrl()));
+		byte[] ippRequest = buildIppPrintRequest(itemNo, printerName, printerJobName, docType, printContent, printerIp,
+				copies);
+
+		log.info("Building HTTPS request...");	
+		HttpRequest httpRequest = buildHttpRequest(ippRequest, printerIp);
+
+		
+		log.info("Sending HTTPS request...");		
+		log.info(
+			    "HttpRequest [method={}, uri={}, headers={}]",
+			    httpRequest.method(),
+			    httpRequest.uri(),
+			    httpRequest.headers().map()
+			);
 
 		HttpResponse<byte[]> httpResponse;
 		try (HttpClient client = httpClient(httpRequest.uri())) {
@@ -810,24 +821,81 @@ public class PrinterConnectivityService {
 	 * @param ippStatus
 	 * @return
 	 */
+//	private String getIppStatusDescription(int ippStatus) {
+//		return switch (ippStatus) {
+//		case 0x0000 -> "successful-ok";
+//		case 0x0001 -> "successful-ok-ignored-or-substituted-attributes";
+//		case 0x0002 -> "successful-ok-conflicting-attributes";
+//		case 0x0400 -> "client-error-bad-request";
+//		case 0x0401 -> "client-error-forbidden";
+//		case 0x0402 -> "client-error-not-authenticated";
+//		case 0x0403 -> "client-error-not-authorized";
+//		case 0x0404 -> "client-error-not-possible";
+//		case 0x0406 -> "client-error-not-found";
+//		case 0x040A -> "client-error-document-format-not-supported";
+//		case 0x0500 -> "server-error-internal-error";
+//		case 0x0501 -> "server-error-operation-not-supported";
+//		case 0x0502 -> "server-error-service-unavailable";
+//		case 0x0503 -> "server-error-version-not-supported";
+//		default -> String.format("unknown-ipp-status-0x%04X", ippStatus);
+//		};
+//	}
+	
+	/**
+	 * Returns a human-readable IPP status description.
+	 *
+	 * RFC 8011 - Internet Printing Protocol (IPP)
+	 */
 	private String getIppStatusDescription(int ippStatus) {
-		return switch (ippStatus) {
-		case 0x0000 -> "successful-ok";
-		case 0x0001 -> "successful-ok-ignored-or-substituted-attributes";
-		case 0x0002 -> "successful-ok-conflicting-attributes";
-		case 0x0400 -> "client-error-bad-request";
-		case 0x0401 -> "client-error-forbidden";
-		case 0x0402 -> "client-error-not-authenticated";
-		case 0x0403 -> "client-error-not-authorized";
-		case 0x0404 -> "client-error-not-possible";
-		case 0x0406 -> "client-error-not-found";
-		case 0x040A -> "client-error-document-format-not-supported";
-		case 0x0500 -> "server-error-internal-error";
-		case 0x0501 -> "server-error-operation-not-supported";
-		case 0x0502 -> "server-error-service-unavailable";
-		case 0x0503 -> "server-error-version-not-supported";
-		default -> String.format("unknown-ipp-status-0x%04X", ippStatus);
-		};
+
+	    return switch (ippStatus) {
+
+	        // ==========================================
+	        // SUCCESSFUL (0x0000 - 0x00FF)
+	        // ==========================================
+	        case 0x0000 -> "successful-ok";
+	        case 0x0001 -> "successful-ok-ignored-or-substituted-attributes";
+	        case 0x0002 -> "successful-ok-conflicting-attributes";
+
+	        // ==========================================
+	        // CLIENT ERRORS (0x0400 - 0x04FF)
+	        // ==========================================
+	        case 0x0400 -> "client-error-bad-request";
+	        case 0x0401 -> "client-error-forbidden";
+	        case 0x0402 -> "client-error-not-authenticated";
+	        case 0x0403 -> "client-error-not-authorized";
+	        case 0x0404 -> "client-error-not-possible";
+	        case 0x0405 -> "client-error-timeout";
+	        case 0x0406 -> "client-error-not-found";
+	        case 0x0407 -> "client-error-gone";
+	        case 0x0408 -> "client-error-request-entity-too-large";
+	        case 0x0409 -> "client-error-request-value-too-long";
+	        case 0x040A -> "client-error-document-format-not-supported";
+	        case 0x040B -> "client-error-attributes-or-values-not-supported";
+	        case 0x040C -> "client-error-uri-scheme-not-supported";
+	        case 0x040D -> "client-error-charset-not-supported";
+	        case 0x040E -> "client-error-conflicting-attributes";
+	        case 0x040F -> "client-error-compression-not-supported";
+	        case 0x0410 -> "client-error-compression-error";
+	        case 0x0411 -> "client-error-document-format-error";
+	        case 0x0412 -> "client-error-document-access-error";
+
+	        // ==========================================
+	        // SERVER ERRORS (0x0500 - 0x05FF)
+	        // ==========================================
+	        case 0x0500 -> "server-error-internal-error";
+	        case 0x0501 -> "server-error-operation-not-supported";
+	        case 0x0502 -> "server-error-service-unavailable";
+	        case 0x0503 -> "server-error-version-not-supported";
+	        case 0x0504 -> "server-error-device-error";
+	        case 0x0505 -> "server-error-temporary-error";
+	        case 0x0506 -> "server-error-not-accepting-jobs";
+	        case 0x0507 -> "server-error-busy";
+	        case 0x0508 -> "server-error-job-canceled";
+	        case 0x0509 -> "server-error-multiple-document-jobs-not-supported";
+
+	        default -> String.format("unknown-ipp-status-0x%04X", ippStatus);
+	    };
 	}
 
 	/**

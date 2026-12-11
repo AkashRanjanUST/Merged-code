@@ -1,60 +1,34 @@
 package com.costco.replatform.foundation.printrouter.common.enums;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class PrintDiscoveryStatusTest {
 
     @Test
-    void values_containsAllExpectedStatuses() {
-
-        PrintDiscoveryStatus[] values =
-                PrintDiscoveryStatus.values();
-
+    void values_returnsAllFiveStatuses() {
+        PrintDiscoveryStatus[] values = PrintDiscoveryStatus.values();
         assertEquals(5, values.length);
-
-        assertArrayEquals(
-                new PrintDiscoveryStatus[]{
-                        PrintDiscoveryStatus.SUCCESS,
-                        PrintDiscoveryStatus.FAILED,
-                        PrintDiscoveryStatus.NOT_FOUND,
-                        PrintDiscoveryStatus.CONNECTION_ERROR,
-                        PrintDiscoveryStatus.AUTHENTICATION_FAILED
-                },
-                values);
-    }
-
-    @Test
-    void valueOf_returnsExpectedStatuses() {
-
-        assertEquals(
+        assertArrayEquals(new PrintDiscoveryStatus[]{
                 PrintDiscoveryStatus.SUCCESS,
-                PrintDiscoveryStatus.valueOf("SUCCESS"));
-
-        assertEquals(
                 PrintDiscoveryStatus.FAILED,
-                PrintDiscoveryStatus.valueOf("FAILED"));
-
-        assertEquals(
                 PrintDiscoveryStatus.NOT_FOUND,
-                PrintDiscoveryStatus.valueOf("NOT_FOUND"));
-
-        assertEquals(
                 PrintDiscoveryStatus.CONNECTION_ERROR,
-                PrintDiscoveryStatus.valueOf("CONNECTION_ERROR"));
+                PrintDiscoveryStatus.AUTHENTICATION_FAILED
+        }, values);
+    }
 
-        assertEquals(
-                PrintDiscoveryStatus.AUTHENTICATION_FAILED,
-                PrintDiscoveryStatus.valueOf(
-                        "AUTHENTICATION_FAILED"));
+    @ParameterizedTest
+    @EnumSource(PrintDiscoveryStatus.class)
+    void valueOf_validName_returnsMatchingEnum(PrintDiscoveryStatus status) {
+        assertEquals(status, PrintDiscoveryStatus.valueOf(status.name()));
     }
 
     @Test
-    void valueOf_invalidStatus_throwsException() {
-
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> PrintDiscoveryStatus.valueOf("INVALID"));
+    void valueOf_invalidName_throwsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () -> PrintDiscoveryStatus.valueOf("INVALID_STATUS"));
     }
 }
